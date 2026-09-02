@@ -30,6 +30,8 @@
   var startSignalSent = false;
   var audioElements = {};
 
+  var DIRECTORY_INTERVAL_MS = 4000;
+
   var $ = function (id) {
     return document.getElementById(id);
   };
@@ -316,7 +318,17 @@
 
   function combinedList() {
     var list = Object.keys(participants).map(function (k) {
-      return participants[k];
+      var p = participants[k];
+      var d = directory[k];
+      if (!d) {
+        return p;
+      }
+      // Voice mutes by flipping `enabled` on the local MediaStreamTrack, not
+      // by muting the LiveKit publication, so the track keeps flowing (as
+      // silence) and no TrackMuted event ever reaches this page. The server
+      // records the mute either way, so the presence feed is the authority.
+      // A genuine publication mute still counts, hence the OR.
+      return Object.assign({}, p, { muted: p.muted || !!d.muted });
     });
     // The presence directory covers everyone in the room regardless of
     // transport: render them too, dimmed, so the stage mirrors the room
@@ -591,7 +603,11 @@
   }
 
   refreshDirectory();
-  setInterval(refreshDirectory, 8000);
+  // Mute and raised hands only reach the page through this feed (see
+  // combinedList), so the interval is the delay before either shows on the
+  // stream. Kept short enough to look responsive on air without making the
+  // roster query hot.
+  setInterval(refreshDirectory, DIRECTORY_INTERVAL_MS);
   if (FEATURES.chat_ticker) {
     refreshChat();
     setInterval(refreshChat, 10000);
