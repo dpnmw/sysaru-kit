@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title><%= @page_config[:room][:name] %> · <%= @preview ? "Preview" : "Live" %></title>
+<%
+  design = @page_config[:design]
+  font_query = design[:font_family].gsub(" ", "+")
+%>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=<%= font_query %>:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: <%= design[:accent_color] %>;
+    --text: <%= design[:text_color] %>;
+    --bg1: <%= design[:background_colors][0] %>;
+    --bg2: <%= design[:background_colors][1] %>;
+    --bg3: <%= design[:background_colors][2] %>;
+    --cta-bg: <%= design[:cta_background_color] %>;
+    --cta-text: <%= design[:cta_text_color] %>;
+    --font: "<%= design[:font_family] %>", system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* Egress-safe: nothing the recorder could capture by accident. */
+  html, body { width: 100%; height: 100%; overflow: hidden; cursor: none; user-select: none; scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; }
+  :focus { outline: none; }
+  img { -webkit-user-drag: none; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    <% if design[:background_style] == "solid" %>
+    background: var(--bg1);
+    <% else %>
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-size: 200% 200%;
+    <% end %>
+  }
+  body.sk-animated-bg { animation: sk-bg-drift 24s ease-in-out infinite; }
+  @keyframes sk-bg-drift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .sk-bg-image {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-size: cover; background-position: center;
+    opacity: <%= design[:background_image_opacity] %>;
+  }
+  .sk-glow {
+    position: fixed; z-index: 0; width: 55vw; height: 55vw; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 70%);
+    top: -18vw; right: -12vw; pointer-events: none;
+  }
+  .sk-stage {
+    position: relative; z-index: 1; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4vh 4vw; gap: 3.2vh;
+  }
+  .sk-topbar {
+    position: fixed; z-index: 2; top: 3.5vh; left: 4vw; right: 4vw;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sk-topbar__left { display: inline-flex; align-items: center; }
+  .sk-topbar__center {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 0.7vw;
+    font-weight: 700; font-size: 2.5vh; opacity: 0.92; max-width: 46vw;
+  }
+  .sk-topbar__center svg { width: 2.6vh; height: 2.6vh; opacity: 0.8; flex-shrink: 0; }
+  .sk-room-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sk-brand {
+    position: fixed; z-index: 2; bottom: 4.5vh; left: 4vw;
+    display: flex; align-items: center; gap: 0.8vw;
+  }
+  .sk-brand__logo { height: 4.5vh; width: auto; }
+  .sk-site { font-size: 1.9vh; font-weight: 600; opacity: 0.55; }
+  .sk-live {
+    display: inline-flex; align-items: center; gap: 0.55vw;
+    padding: 0.8vh 1.4vw; border-radius: 0.9vh;
+    background: #dc2626; color: #fff;
+    font-weight: 800; font-size: 1.9vh; letter-spacing: 0.1em;
+  }
+  .sk-live--preview { background: rgba(15, 23, 42, 0.7); color: var(--accent); }
+  .sk-live__dot {
+    width: 1.2vh; height: 1.2vh; border-radius: 50%; background: #fff;
+    animation: sk-pulse 1.6s ease-in-out infinite;
+  }
+  .sk-live--preview .sk-live__dot { background: var(--accent); animation: none; }
+  @keyframes sk-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+  .sk-live__timer { font-weight: 700; letter-spacing: 0; opacity: 0.9; }
+  .sk-rec {
+    display: inline-flex; align-items: center; gap: 0.45vw; margin-left: 1vw;
+    font-size: 1.8vh; font-weight: 800; letter-spacing: 0.1em; color: #f87171;
+  }
+  .sk-rec__dot {
+    width: 1.1vh; height: 1.1vh; border-radius: 50%; background: #ef4444;
+    animation: sk-pulse 1.2s ease-in-out infinite;
+  }
+  .sk-listeners {
+    display: inline-flex; align-items: center; gap: 0.5vw;
+    font-size: 2vh; font-weight: 600; opacity: 0.78; margin-left: auto;
+  }
+  .sk-listeners svg { width: 2.4vh; height: 2.4vh; }
+  .sk-chip {
+    padding: 0.3vh 1vw; border-radius: 999px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 1.7vh; font-weight: 600; opacity: 0.75;
+  }
+  .sk-speaker-pill {
+    display: none; align-items: center; gap: 0.5vw;
+    padding: 0.6vh 1.3vw; border-radius: 999px;
+    border: 1px solid var(--accent);
+    color: var(--accent); font-weight: 700; font-size: 1.7vh;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 1.8vh;
+  }
+  .sk-speaker-pill__dot { width: 1vh; height: 1vh; border-radius: 50%; background: var(--accent); }
+  body.sk-hero-speaking .sk-speaker-pill { display: inline-flex; }
+
+  .sk-hero { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+  .sk-row { display: flex; align-items: flex-start; justify-content: center; gap: 2.4vw; flex-wrap: wrap; max-width: 88vw; }
+  .sk-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 1.2vh; width: 18vh;
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  .sk-hero .sk-tile { width: 32vh; }
+  .sk-tile__avatar-wrap { position: relative; }
+  .sk-tile__avatar, .sk-tile__initials {
+    border-radius: 50%; object-fit: cover;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; border: 0.55vh solid transparent;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .sk-hero .sk-tile__avatar, .sk-hero .sk-tile__initials { width: 24vh; height: 24vh; font-size: 8vh; }
+  .sk-row .sk-tile__avatar, .sk-row .sk-tile__initials { width: 11vh; height: 11vh; font-size: 4vh; }
+  body.sk-rings .sk-tile.speaking .sk-tile__avatar,
+  body.sk-rings .sk-tile.speaking .sk-tile__initials {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.6vh color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .sk-tile__mic {
+    position: absolute; bottom: 0.4vh; left: 50%; transform: translateX(-50%);
+    width: 3.6vh; height: 3.6vh; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.85);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sk-tile__mic svg { width: 2vh; height: 2vh; }
+  .sk-row .sk-tile__mic { width: 2.8vh; height: 2.8vh; }
+  .sk-row .sk-tile__mic svg { width: 1.5vh; height: 1.5vh; }
+  .sk-tile__hand { position: absolute; top: -0.6vh; right: -0.6vh; font-size: 2.6vh; display: none; }
+  body.sk-hands .sk-tile.hand .sk-tile__hand { display: block; }
+  .sk-tile__name-pill {
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 0.5vh 1.3vw; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    font-size: 2.2vh; font-weight: 700;
+  }
+  .sk-row .sk-tile__name-pill { font-size: 1.8vh; opacity: 0.9; }
+  .sk-tile__role {
+    display: inline-flex; padding: 0.25vh 0.9vw; border-radius: 999px;
+    background: var(--accent); color: #0f172a;
+    font-size: 1.4vh; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .sk-tile--presence { opacity: 0.55; }
+  .sk-tile--placeholder .sk-tile__initials { background: rgba(255, 255, 255, 0.14); }
+
+  /* CSS-driven waveform: JS only toggles the speaking class. */
+  .sk-wave { display: none; align-items: flex-end; gap: 0.45vh; height: 3.4vh; }
+  body.sk-waves .sk-hero .sk-wave { display: flex; }
+  .sk-wave span { width: 0.9vh; border-radius: 1vh; background: var(--accent); height: 14%; transition: height 0.2s ease; }
+  .sk-hero .sk-tile.speaking .sk-wave span { animation: sk-bar 0.9s ease-in-out infinite; }
+  .sk-wave span:nth-child(1) { animation-delay: 0s; }
+  .sk-wave span:nth-child(2) { animation-delay: 0.12s; }
+  .sk-wave span:nth-child(3) { animation-delay: 0.24s; }
+  .sk-wave span:nth-child(4) { animation-delay: 0.06s; }
+  .sk-wave span:nth-child(5) { animation-delay: 0.3s; }
+  .sk-wave span:nth-child(6) { animation-delay: 0.18s; }
+  .sk-wave span:nth-child(7) { animation-delay: 0.36s; }
+  .sk-wave span:nth-child(8) { animation-delay: 0.09s; }
+  @keyframes sk-bar {
+    0%, 100% { height: 18%; }
+    50% { height: 100%; }
+  }
+
+  .sk-audience {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 1vw; max-width: 70vw; margin-top: 1vh;
+  }
+  .sk-audience__avatar, .sk-audience__initials {
+    width: 5.6vh; height: 5.6vh; border-radius: 50%; object-fit: cover;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2vh; font-weight: 700; opacity: 0.85;
+  }
+  .sk-audience__more {
+    padding: 0.5vh 1.2vw; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 1.8vh; font-weight: 700; opacity: 0.8;
+  }
+  .sk-toasts { position: fixed; z-index: 2; bottom: 11vh; left: 4vw; display: flex; flex-direction: column; gap: 0.8vh; }
+  .sk-toast {
+    padding: 0.7vh 1.4vw; border-radius: 1vh;
+    background: rgba(15, 23, 42, 0.75);
+    font-size: 1.8vh; font-weight: 600;
+    animation: sk-toast-in 0.35s ease;
+  }
+  @keyframes sk-toast-in {
+    from { transform: translateX(-1.5vw); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .sk-ticker {
+    position: fixed; z-index: 2; bottom: 11.5vh; left: 50%; transform: translateX(-50%);
+    max-width: 62vw; display: inline-flex; align-items: center; gap: 0.8vw;
+    padding: 0.9vh 1.6vw; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.7);
+    font-size: 1.9vh; white-space: nowrap; overflow: hidden;
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .sk-ticker.on { opacity: 1; }
+  .sk-ticker__user { font-weight: 800; color: var(--accent); flex-shrink: 0; }
+  .sk-ticker__text { opacity: 0.9; overflow: hidden; text-overflow: ellipsis; }
+  .sk-ticker__icon { width: 2.2vh; height: 2.2vh; flex-shrink: 0; opacity: 0.7; }
+  .sk-countdown {
+    position: fixed; inset: 0; z-index: 5; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh;
+    background: inherit;
+  }
+  .sk-countdown.on { display: flex; }
+  .sk-countdown__label { font-size: 2.2vh; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.65; }
+  .sk-countdown__time { font-size: 11vh; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .sk-countdown__room { font-size: 3vh; font-weight: 700; opacity: 0.85; text-wrap: balance; text-align: center; max-width: 70vw; }
+  .sk-cta {
+    position: fixed; z-index: 2; bottom: 4.5vh; left: 50%; transform: translateX(-50%);
+    display: inline-flex; padding: 1.4vh 2.6vw; border-radius: 999px;
+    background: var(--cta-bg); color: var(--cta-text); font-weight: 800; font-size: 2.1vh;
+  }
+  .sk-status {
+    position: fixed; z-index: 6; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    padding: 1.2vh 2.2vw; border-radius: 1.2vh;
+    background: rgba(15, 23, 42, 0.85); font-size: 2vh; font-weight: 600;
+  }
+  .sk-empty { font-size: 2.4vh; font-weight: 600; opacity: 0.6; text-align: center; }
+  body.layout-grid .sk-hero { display: none; }
+  body.layout-grid .sk-row { align-content: center; flex: 1; }
+  body.layout-grid .sk-tile { width: 24vh; }
+  body.layout-grid .sk-row .sk-tile__avatar, body.layout-grid .sk-row .sk-tile__initials { width: 16vh; height: 16vh; font-size: 5.5vh; }
+  body.layout-vertical .sk-stage { padding: 6vh 6vw; }
+  body.layout-vertical .sk-row { gap: 4vw; }
+  body.layout-vertical .sk-topbar__center { font-size: 2.1vh; max-width: 60vw; }
+  body.layout-vertical .sk-tile { width: 22vw; }
+  body.layout-vertical .sk-hero .sk-tile { width: 60vw; }
+  body.layout-vertical .sk-hero .sk-tile__avatar, body.layout-vertical .sk-hero .sk-tile__initials { width: 40vw; height: 40vw; font-size: 12vw; }
+  body.layout-vertical .sk-row .sk-tile__avatar, body.layout-vertical .sk-row .sk-tile__initials { width: 18vw; height: 18vw; font-size: 6vw; }
+</style>
+</head>
+<body class="layout-<%= @layout %>">
+  <% if @page_config[:features][:background_image] %>
+    <div class="sk-bg-image" style="background-image: url('<%= design[:background_image_url] %>')"></div>
+  <% end %>
+  <div class="sk-glow"></div>
+  <div class="sk-stage">
+    <div class="sk-topbar">
+      <span class="sk-topbar__left">
+        <% if @preview %>
+          <span class="sk-live sk-live--preview" id="sk-live"><span class="sk-live__dot"></span>PREVIEW</span>
+        <% else %>
+          <span class="sk-live" id="sk-live" hidden><span class="sk-live__dot"></span>ON AIR&nbsp;<span class="sk-live__timer" id="sk-timer"></span></span>
+        <% end %>
+        <span class="sk-rec" id="sk-rec" hidden><span class="sk-rec__dot"></span>REC</span>
+      </span>
+      <div class="sk-topbar__center" id="sk-topbar-center" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h0"/></svg>
+        <span class="sk-room-name" id="sk-room-name"></span>
+        <span class="sk-chip">#<%= @room.slug %></span>
+      </div>
+      <span class="sk-listeners" id="sk-listeners" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+        <span id="sk-listener-count">0</span>&nbsp;listeners
+      </span>
+    </div>
+    <div class="sk-speaker-pill"><span class="sk-speaker-pill__dot"></span>Active Speaker</div>
+    <div class="sk-hero" id="sk-hero"></div>
+    <div class="sk-row" id="sk-row"></div>
+    <div class="sk-audience" id="sk-audience"></div>
+  </div>
+  <div class="sk-toasts" id="sk-toasts"></div>
+  <div class="sk-ticker" id="sk-ticker">
+    <svg class="sk-ticker__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.6 8.6 0 01-3.8-.9L3 21l2-4.2a8.4 8.4 0 011-11.8 8.6 8.6 0 016-2.5 8.4 8.4 0 019 8.4z"/></svg>
+    <span class="sk-ticker__user" id="sk-ticker-user"></span>
+    <span class="sk-ticker__text" id="sk-ticker-text"></span>
+  </div>
+  <div class="sk-countdown" id="sk-countdown">
+    <span class="sk-countdown__label">Starting Soon</span>
+    <span class="sk-countdown__time" id="sk-countdown-time">--:--</span>
+    <span class="sk-countdown__room" id="sk-countdown-room"></span>
+  </div>
+  <div class="sk-brand" id="sk-brand"><span class="sk-site" id="sk-site" hidden></span></div>
+  <div class="sk-cta" id="sk-cta" hidden></div>
+  <div class="sk-status" id="sk-status" hidden></div>
+
+  <%
+    broadcast_base = SysaruKit.broadcast_url(@room)
+    # Live broadcast: carry the egress key on the feeds. Staff preview of a
+    # not-live room has no key; those fetches ride the admin session cookie.
+    key_qs = @broadcast ? "?k=#{CGI.escape(@broadcast.access_key.to_s)}" : ""
+    boot = {
+      config: @page_config,
+      preview: @preview,
+      livekit_url: @livekit_url,
+      livekit_token: @livekit_token,
+      participants_url: "#{broadcast_base}/participants#{key_qs}",
+      chat_url: "#{broadcast_base}/chat#{key_qs}",
+      sdk_url: (@assets_version ? "#{Discourse.base_url}/plugins/voice/javascripts/#{@assets_version}/livekit/livekit-client.js" : nil),
+    }
+  %>
+  <script type="application/json" id="sk-boot"><%= boot.to_json.gsub("</", "<\\/").html_safe %></script>
+  <script src="<%= Discourse.base_url %>/plugins/sysaru-kit/javascripts/sysaru-kit-broadcast.js"></script>
+</body>
+</html>

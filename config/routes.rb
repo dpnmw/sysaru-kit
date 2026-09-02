@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+SysaruKit::Engine.routes.draw do
+  # Anonymous-safe capability probe for the app ("404 = not installed").
+  get "config" => "room_gateway#config"
+
+  # Broadcast page + feeds, gated by the per-stream key or a staff session.
+  get "broadcast/:slug" => "broadcast#show"
+  get "broadcast/:slug/participants" => "broadcast#participants"
+  get "broadcast/:slug/chat" => "broadcast#chat"
+
+  # Group-gated Go Live (user facing; the admin streams tab is separate).
+  get "rooms/:room_id/stream" => "user_streams#show"
+  post "rooms/:room_id/stream" => "user_streams#create"
+  delete "rooms/:room_id/stream" => "user_streams#destroy"
+
+  # App gateway: consolidated Voice + stream reads (see RoomGatewayController).
+  get "rooms/:room_id/snapshot" => "room_gateway#snapshot"
+  post "rooms/:room_id/beat" => "room_gateway#beat"
+end
+
+Discourse::Application.routes.draw do
+  scope "/admin/plugins/sysaru-kit", constraints: AdminConstraint.new, format: :json do
+    get "/configs/:config_type" => "sysaru_kit/admin_configs#show"
+    put "/configs/:config_type" => "sysaru_kit/admin_configs#bulk_update"
+    post "/pin-upload" => "sysaru_kit/admin_uploads#pin"
+    get "/streams" => "sysaru_kit/streams#index"
+    post "/streams/probe" => "sysaru_kit/streams#probe"
+    post "/streams/:room_id/start" => "sysaru_kit/streams#start"
+    post "/streams/:room_id/stop" => "sysaru_kit/streams#stop"
+    put "/streams/:room_id/layout" => "sysaru_kit/streams#layout"
+    put "/streams/:room_id/settings" => "sysaru_kit/streams#save_settings"
+    put "/streams/:room_id/schedule" => "sysaru_kit/streams#schedule"
+    delete "/streams/:room_id/schedule" => "sysaru_kit/streams#unschedule"
+  end
+end

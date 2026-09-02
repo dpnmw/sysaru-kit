@@ -1,0 +1,13 @@
+en:
+  js:
+    sysaru_kit:
+      admin:
+        title: "Sysaru Kit"
+        tagline: "LiveKit audio broadcasting for Discourse Voice"
+        overview_title: "Overview"
+        overview_description: "Branded live broadcasts for Discourse Voice rooms"
+        design_title: "Broadcast Design"
+        design_description: "Customize the broadcast page: colors, branding and dynamic features"
+        design_saved: "Broadcast design saved"
+        streams_title: "Streams"
+        streams_description: "Go live to RTMP destinations, switch layouts, stop streams"

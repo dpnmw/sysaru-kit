@@ -1,0 +1,25 @@
+en:
+  site_settings:
+    sysaru_kit_enabled: "Enable Sysaru Kit: LiveKit audio broadcasting for Discourse Voice rooms"
+    sysaru_kit_livekit_url: "LiveKit server URL override. Blank means use Discourse Voice's LiveKit URL"
+    sysaru_kit_livekit_api_key: "LiveKit API key override. Blank means use Discourse Voice's key"
+    sysaru_kit_livekit_api_secret: "LiveKit API secret override. Blank means use Discourse Voice's secret"
+    sysaru_kit_egress_url: "LiveKit egress API URL. Blank means derived from the LiveKit URL (wss becomes https)"
+    sysaru_kit_hide_voice_sidebar: "Hide Discourse Voice's rooms section from the web sidebar (app-first forums)"
+    sysaru_kit_go_live_allowed_groups: "Groups whose members may Go Live (RTMP broadcast) from rooms they are in, streaming to their own destinations"
+    sysaru_kit_max_concurrent_streams: "Maximum simultaneous broadcasts across all rooms. Each composite stream needs about 2 dedicated CPU cores on the egress server, so leave at 1 on a 2-core box"
+    sysaru_kit_max_destinations: "Maximum RTMP destinations a single broadcast fans out to"
+    sysaru_kit_lost_egress_grace_minutes: "Minutes a broadcast may be missing from LiveKit's egress list before it is marked lost and cleared"
+  sysaru_kit:
+    stream:
+      already_live: "This room is already streaming."
+      not_live: "This room is not streaming."
+      missing_url: "Add at least one RTMP destination URL."
+      start_failed: "Could not start the stream. Check the LiveKit egress service and try again."
+      bad_schedule: "Could not parse that date and time."
+      not_allowed: "You are not allowed to broadcast this room."
+      requires_presence: "Join the room before going live."
+      busy: "Another broadcast is live right now. Try again when it ends."
+      livekit_required: "This room is not on LiveKit, so it cannot be broadcast. Enable LiveKit for the room or set the Voice room policy to all rooms."
+      voice_required: "Discourse Voice is not installed or is disabled."
+      not_configured: "LiveKit is not configured. Set the Discourse Voice LiveKit URL, key and secret."

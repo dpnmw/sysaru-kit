@@ -1,0 +1,9 @@
+// App-first forums: hide Discourse Voice's rooms sidebar section on the web
+// while the plugin stays fully enabled for the native app. The class is set
+// by the sk-hide-voice-sidebar initializer from the site setting.
+body.sk-hide-voice-sidebar {
+  .sidebar-section-wrapper[data-section-name="voice-rooms"],
+  .sidebar-section-wrapper[data-section-name="voice-rooms-chat"] {
+    display: none;
+  }
+}

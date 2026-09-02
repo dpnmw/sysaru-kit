@@ -1,0 +1,50 @@
+plugins:
+  sysaru_kit_enabled:
+    default: false
+    type: bool
+    client: true
+
+  # LiveKit connection overrides. Blank means "use Discourse Voice's
+  # voice_livekit_url / _api_key / _api_secret", which is the normal case:
+  # the broadcast egress must talk to the same LiveKit cluster the rooms live
+  # on. Override only when the egress API is reached through a different
+  # host than the WebSocket the browsers use.
+  sysaru_kit_livekit_url:
+    default: ""
+  sysaru_kit_livekit_api_key:
+    default: ""
+    secret: true
+  sysaru_kit_livekit_api_secret:
+    default: ""
+    secret: true
+  sysaru_kit_egress_url:
+    default: ""
+
+  sysaru_kit_hide_voice_sidebar:
+    default: false
+    type: bool
+    client: true
+
+  sysaru_kit_go_live_allowed_groups:
+    type: group_list
+    list_type: compact
+    default: "3"
+    allow_any: false
+    refresh: true
+  sysaru_kit_max_concurrent_streams:
+    default: 1
+    min: 1
+    max: 4
+  sysaru_kit_max_destinations:
+    default: 5
+    min: 1
+    max: 10
+
+  # How long the reconcile job waits before declaring a broadcast lost when
+  # LiveKit no longer lists its egress. Short enough that a crashed egress
+  # box clears the ON AIR state within minutes, long enough to ride out an
+  # egress restart.
+  sysaru_kit_lost_egress_grace_minutes:
+    default: 3
+    min: 1
+    max: 30

@@ -1,0 +1,28 @@
+import { withPluginApi } from "discourse/lib/plugin-api";
+
+export default {
+  name: "sk-admin-nav",
+  initialize(container) {
+    const currentUser = container.lookup("service:current-user");
+    if (!currentUser?.admin) {
+      return;
+    }
+    withPluginApi((api) => {
+      api.setAdminPluginIcon("sysaru-kit", "podcast");
+      api.addAdminPluginConfigurationNav("sysaru-kit", [
+        {
+          label: "sysaru_kit.admin.overview_title",
+          route: "adminPlugins.show.sk-overview",
+        },
+        {
+          label: "sysaru_kit.admin.design_title",
+          route: "adminPlugins.show.sk-design",
+        },
+        {
+          label: "sysaru_kit.admin.streams_title",
+          route: "adminPlugins.show.sk-streams",
+        },
+      ]);
+    });
+  },
+};
