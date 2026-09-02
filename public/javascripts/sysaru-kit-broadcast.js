@@ -386,7 +386,6 @@
       heroEl.innerHTML = "";
       rowEl.innerHTML = '<div class="sk-empty">Waiting for speakers</div>';
       audEl.innerHTML = "";
-      document.body.classList.remove("sk-hero-speaking");
       return;
     }
 
@@ -408,7 +407,6 @@
       if (list[i].identity === heroIdentity) hero = list[i];
     }
     heroEl.innerHTML = hero ? tileHtml(hero, true) : "";
-    document.body.classList.toggle("sk-hero-speaking", !!(hero && hero.speaking));
 
     rowEl.innerHTML = speakers
       .filter(function (p) {
