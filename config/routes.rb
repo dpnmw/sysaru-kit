@@ -20,6 +20,19 @@ SysaruKit::Engine.routes.draw do
 end
 
 Discourse::Application.routes.draw do
+  scope "/admin/plugins/sysaru-kit", constraints: AdminConstraint.new do
+    # Core only routes /admin/plugins/:plugin_id itself. Each tab needs an
+    # HTML route so a hard reload on a tab URL boots the Ember app instead
+    # of 404ing; the route map then takes over client side.
+    scope format: false do
+      get "/sk-overview" => "sysaru_kit/admin#index"
+      get "/sk-broadcast" => "sysaru_kit/admin#index"
+      get "/sk-design" => "sysaru_kit/admin#index"
+      get "/sk-streams" => "sysaru_kit/admin#index"
+      get "/sk-preview" => "sysaru_kit/admin#index"
+    end
+  end
+
   scope "/admin/plugins/sysaru-kit", constraints: AdminConstraint.new, format: :json do
     get "/configs/:config_type" => "sysaru_kit/admin_configs#show"
     put "/configs/:config_type" => "sysaru_kit/admin_configs#bulk_update"
