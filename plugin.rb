@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # name: sysaru-kit
-# about: LiveKit audio broadcasting for Discourse Voice. Branded live-broadcast pages streamed to RTMP destinations, plus the Sysaru app gateway.
+# about: LiveKit audio broadcasting via Discourse Voice rooms. Optional livestream locations, and Sysaru.app integration.
 # version: 1.0.0
 # authors: DPN Media Works
 # url: https://github.com/dpnmw/sysaru-kit
