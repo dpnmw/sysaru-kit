@@ -40,6 +40,7 @@ module SysaruKit
                      started_at: b&.started_at,
                      started_by: b&.started_by&.username,
                      saved_layout: saved["layout"],
+                     encode: encode_for(saved),
                      destinations: destination_presence(saved),
                      scheduled_at: schedules[room.id]&.starts_at&.iso8601,
                      transport: LivekitEligibility.pinned_transport(room),
@@ -98,15 +99,17 @@ module SysaruKit
       saved = saved_settings(@room.id)
       destinations = merge_destinations(saved["destinations"] || {}, params[:destinations])
       layout = Broadcast::LAYOUTS.include?(params[:layout]) ? params[:layout] : "speaker"
+      encode = normalize_encode(params[:encode], layout, saved["encode"])
 
       PluginStore.set(
         SysaruKit::PLUGIN_NAME,
         settings_key(@room.id),
-        { "destinations" => destinations, "layout" => layout },
+        { "destinations" => destinations, "layout" => layout, "encode" => encode },
       )
       render json: {
                room_id: @room.id,
                layout: layout,
+               encode: encode,
                destinations: destination_presence("destinations" => destinations),
              }
     end
@@ -115,6 +118,7 @@ module SysaruKit
       saved = saved_settings(@room.id)
       destinations = merge_destinations(saved["destinations"] || {}, params[:destinations])
       layout = params[:layout].presence || saved["layout"]
+      encode = normalize_encode(params[:encode], layout, saved["encode"])
 
       broadcast =
         BroadcastManager.start!(
@@ -122,13 +126,14 @@ module SysaruKit
           urls: enabled_urls(destinations),
           layout: layout,
           actor: current_user,
+          encode: encode,
         )
 
       # Whatever was used to go live becomes the saved preset.
       PluginStore.set(
         SysaruKit::PLUGIN_NAME,
         settings_key(@room.id),
-        { "destinations" => destinations, "layout" => broadcast.layout },
+        { "destinations" => destinations, "layout" => broadcast.layout, "encode" => encode },
       )
 
       render json: { stream: broadcast.as_status_json }
@@ -180,6 +185,32 @@ module SysaruKit
         result[platform] = { "enabled" => enabled != false && url.present?, "url" => url.to_s }
       end
       result
+    end
+
+    ENCODE_KEYS = %w[width height framerate video_bitrate audio_bitrate].freeze
+
+    # Per-stream quality. Stored values win, then the submitted ones, then
+    # the global defaults for the layout's orientation. Every value is
+    # clamped on write so a stored value can never escape the bounds.
+    def normalize_encode(input, layout, stored)
+      input = input.respond_to?(:to_unsafe_h) ? input.to_unsafe_h : (input || {})
+      input = input.to_h.transform_keys(&:to_s)
+      stored = (stored || {}).to_h.transform_keys(&:to_s)
+      defaults = EgressClient.encoding_options(layout)
+      map = { "width" => :width, "height" => :height, "framerate" => :framerate,
+              "video_bitrate" => :videoBitrate, "audio_bitrate" => :audioBitrate }
+
+      ENCODE_KEYS.each_with_object({}) do |key, result|
+        raw = input.key?(key) ? input[key] : stored[key]
+        value = Integer(raw.to_s, exception: false) || defaults[map[key]]
+        range = EgressClient::ENCODE_LIMITS[key.to_sym]
+        result[key] = value.clamp(range.min, range.max)
+      end
+    end
+
+    def encode_for(saved)
+      layout = saved["layout"].presence || "speaker"
+      normalize_encode({}, layout, saved["encode"])
     end
 
     def enabled_urls(destinations)

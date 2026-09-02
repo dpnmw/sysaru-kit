@@ -43,7 +43,7 @@ module SysaruKit
 
       # Starts an egress for `room` and records it. Raises Error with an
       # HTTP status the controllers map straight through.
-      def start!(room, urls:, layout:, actor:)
+      def start!(room, urls:, layout:, actor:, encode: nil)
         raise Error.new(I18n.t("sysaru_kit.stream.voice_required"), status: :not_found) unless SysaruKit.voice_enabled?
         raise Error.new(I18n.t("sysaru_kit.stream.not_configured"), status: :service_unavailable) unless SysaruKit.livekit_configured?
         raise Error.new(I18n.t("sysaru_kit.stream.already_live"), status: :conflict) if streaming?(room.id)
@@ -72,7 +72,7 @@ module SysaruKit
             started_at: Time.zone.now,
           )
 
-        result = EgressClient.start_stream(room, urls, layout, access_key)
+        result = EgressClient.start_stream(room, urls, layout, access_key, encode: encode)
         unless result[:ok]
           broadcast.update!(stopped_at: Time.zone.now, end_reason: "failed", error: result[:error].to_s.truncate(500))
           Rails.logger.error("[sysaru-kit] start failed for room #{room.id}: #{result[:error]}")

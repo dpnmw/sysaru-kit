@@ -20,6 +20,20 @@ const PLATFORMS = [
   { key: "custom", label: "Custom RTMP", hint: "Full rtmp:// or rtmps:// URL including the key", keyed: false },
 ];
 
+// Broadcast quality belongs to the stream it encodes: a 1080p YouTube feed
+// and a portrait feed should not share one global setting. Defaults come
+// from the server; switching layout carries the standard dimensions along.
+const ENCODE_FIELDS = [
+  { key: "width", title: "Width", desc: "Output width, e.g. 1920 for 1080p" },
+  { key: "height", title: "Height", desc: "Output height, e.g. 1080" },
+  { key: "framerate", title: "Framerate", desc: "Frames per second (15 to 60)" },
+  { key: "video_bitrate", title: "Video Bitrate (kbps)", desc: "About 4500 for 720p30, 6000 for 1080p30" },
+  { key: "audio_bitrate", title: "Audio Bitrate (kbps)", desc: "64 to 320" },
+];
+
+const LANDSCAPE_DIMS = { width: 1280, height: 720 };
+const VERTICAL_DIMS = { width: 1080, height: 1920 };
+
 const END_REASONS = {
   stopped: "Stopped",
   completed: "Completed",
@@ -42,10 +56,12 @@ export default class SkStreams extends Component {
   @tracked editingRoomId = null;
   @tracked edits = {};
   @tracked layoutByRoom = {};
+  @tracked encodeByRoom = {};
   @tracked scheduleAt = "";
 
   layouts = ["speaker", "grid", "vertical"];
   platforms = PLATFORMS;
+  encodeFields = ENCODE_FIELDS;
 
   constructor() {
     super(...arguments);
@@ -81,6 +97,17 @@ export default class SkStreams extends Component {
     this.layoutByRoom[room.id] ?? room.layout ?? room.saved_layout ?? "speaker";
 
   isLayoutFor = (room, l) => this.layoutFor(room) === l;
+
+  encodeFor = (room) => this.encodeByRoom[room.id] ?? room.encode ?? {};
+  encodeValue = (room, key) => this.encodeFor(room)[key] ?? "";
+
+  qualitySummary = (room) => {
+    const e = this.encodeFor(room);
+    if (!e.width || !e.height) {
+      return "";
+    }
+    return `${e.width}×${e.height}${e.framerate ? ` @${e.framerate}` : ""}`;
+  };
 
   isMeshPinned = (room) => room.participants > 0 && room.transport === "mesh";
 
@@ -157,9 +184,29 @@ export default class SkStreams extends Component {
     this.editingRoomId = null;
   }
 
+  // Switching orientation carries the standard dimensions with it unless
+  // the admin already typed a custom size for that orientation.
   @action
   setLayout(room, layout) {
+    const previous = this.layoutFor(room);
     this.layoutByRoom = { ...this.layoutByRoom, [room.id]: layout };
+    const wasVertical = previous === "vertical";
+    const isVertical = layout === "vertical";
+    if (wasVertical !== isVertical) {
+      const dims = isVertical ? VERTICAL_DIMS : LANDSCAPE_DIMS;
+      this.encodeByRoom = {
+        ...this.encodeByRoom,
+        [room.id]: { ...this.encodeFor(room), ...dims },
+      };
+    }
+  }
+
+  @action
+  setEncode(room, key, event) {
+    this.encodeByRoom = {
+      ...this.encodeByRoom,
+      [room.id]: { ...this.encodeFor(room), [key]: event.target.value },
+    };
   }
 
   @action
@@ -189,6 +236,7 @@ export default class SkStreams extends Component {
         data: {
           destinations: this.#destinationPayload(room),
           layout: this.layoutFor(room),
+          encode: this.encodeFor(room),
         },
       });
       if (this.scheduleAt) {
@@ -202,6 +250,7 @@ export default class SkStreams extends Component {
         duration: 3000,
       });
       this.edits = { ...this.edits, [room.id]: {} };
+      this.encodeByRoom = { ...this.encodeByRoom, [room.id]: undefined };
       this.scheduleAt = "";
       await this.load();
     } catch (e) {
@@ -230,6 +279,7 @@ export default class SkStreams extends Component {
         data: {
           destinations: this.#destinationPayload(room),
           layout: this.layoutFor(room),
+          encode: this.encodeFor(room),
         },
       });
       this.toasts.success({
@@ -237,6 +287,7 @@ export default class SkStreams extends Component {
         duration: 3000,
       });
       this.edits = { ...this.edits, [room.id]: {} };
+      this.encodeByRoom = { ...this.encodeByRoom, [room.id]: undefined };
       await this.load();
     } catch (e) {
       popupAjaxError(e);
@@ -446,10 +497,41 @@ export default class SkStreams extends Component {
                       >{{if (eq this.busyId room.id) "Starting…" "Go Live"}}</button>
                     </div>
                   {{/if}}
+                </div>
+              </div>
 
-                  {{#if room.history.length}}
+              {{#unless room.live}}
+                <div class="sk-pcard sk-pcard--support">
+                  <div class="sk-pcard__body">
+                    <h3 class="sk-pcard__heading">Broadcast Quality</h3>
+                    <p class="sk-pcard__desc">Applies to this room's next
+                      stream start. A running stream keeps the encode it began
+                      with. Higher resolution costs more egress CPU. Saved
+                      together with the destinations above.</p>
+                    {{#each this.encodeFields as |f|}}
+                      <div class="sk-prow">
+                        <div class="sk-prow__label">
+                          <span class="sk-prow__title">{{f.title}}</span>
+                          <span class="sk-prow__desc">{{f.desc}}</span>
+                        </div>
+                        <div class="sk-prow__control">
+                          <input
+                            type="number"
+                            value={{this.encodeValue room f.key}}
+                            {{on "input" (fn this.setEncode room f.key)}}
+                          />
+                        </div>
+                      </div>
+                    {{/each}}
+                  </div>
+                </div>
+              {{/unless}}
+
+              {{#if room.history.length}}
+                <div class="sk-pcard sk-pcard--settings">
+                  <div class="sk-pcard__body">
+                    <h3 class="sk-pcard__heading">Recent Broadcasts</h3>
                     <div class="sk-history">
-                      <strong>Recent broadcasts</strong>
                       {{#each room.history as |h|}}
                         <div class="sk-history__row">
                           <span>{{this.formatDate h.started_at}}
@@ -463,9 +545,9 @@ export default class SkStreams extends Component {
                         </div>
                       {{/each}}
                     </div>
-                  {{/if}}
+                  </div>
                 </div>
-              </div>
+              {{/if}}
             {{/let}}
           {{else}}
             <div class="sk-pcard sk-pcard--settings">
@@ -490,6 +572,9 @@ export default class SkStreams extends Component {
                           {{/if}}
                           {{#if (this.savedDestinations room)}}
                             · {{this.savedDestinations room}} destination(s) saved
+                          {{/if}}
+                          {{#if (this.qualitySummary room)}}
+                            · {{this.qualitySummary room}}
                           {{/if}}
                           {{#unless room.broadcastable}}
                             · not on LiveKit yet

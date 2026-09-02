@@ -24,9 +24,9 @@ are `sysaru_kit_*`, routes live under `/sysaru-kit`, CSS classes are `sk-`.
   platforms. Layouts switch live without restarting the stream.
 - **Multi-destination**: YouTube, Facebook, Twitch, Kick or any custom RTMP
   URL, several at once. Keys are stored server side and never shown again.
-- **Admin**: Overview (with a LiveKit connection check), Broadcast Design (with
-  a live preview) and Streams (with per-room history) under Admin, Plugins,
-  Sysaru Kit.
+- **Admin**: Overview (with a LiveKit connection check), Broadcast (dynamic
+  features), Design (look and branding), Streams (destinations, per-room
+  broadcast quality, history) and Preview under Admin, Plugins, Sysaru Kit.
 - **Group-gated Go Live**: members of the allowed groups can broadcast a room
   they are in to their own channels, from the app.
 - **App gateway**: `config`, `snapshot` and `beat` endpoints compose Voice's own

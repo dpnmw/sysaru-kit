@@ -3,7 +3,9 @@ export default {
   path: "/plugins",
   map() {
     this.route("sk-overview");
+    this.route("sk-broadcast");
     this.route("sk-design");
     this.route("sk-streams");
+    this.route("sk-preview");
   },
 };

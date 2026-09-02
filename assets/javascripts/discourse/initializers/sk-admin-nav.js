@@ -15,12 +15,20 @@ export default {
           route: "adminPlugins.show.sk-overview",
         },
         {
+          label: "sysaru_kit.admin.broadcast_title",
+          route: "adminPlugins.show.sk-broadcast",
+        },
+        {
           label: "sysaru_kit.admin.design_title",
           route: "adminPlugins.show.sk-design",
         },
         {
           label: "sysaru_kit.admin.streams_title",
           route: "adminPlugins.show.sk-streams",
+        },
+        {
+          label: "sysaru_kit.admin.preview_title",
+          route: "adminPlugins.show.sk-preview",
         },
       ]);
     });

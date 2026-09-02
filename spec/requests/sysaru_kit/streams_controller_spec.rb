@@ -46,6 +46,38 @@ RSpec.describe SysaruKit::StreamsController do
     )
   end
 
+  it "stores per-room broadcast quality, clamped, and reports it back" do
+    put "/admin/plugins/sysaru-kit/streams/#{room.id}/settings.json",
+        params: {
+          layout: "vertical",
+          encode: { width: "1080", height: "99999", framerate: "60", video_bitrate: "6000" },
+        }
+    expect(response.status).to eq(200)
+    expect(response.parsed_body["encode"]).to eq(
+      { "width" => 1080, "height" => 3840, "framerate" => 60, "video_bitrate" => 6000, "audio_bitrate" => 128 },
+    )
+
+    get "/admin/plugins/sysaru-kit/streams.json"
+    r = response.parsed_body["rooms"].find { |x| x["id"] == room.id }
+    expect(r["encode"]["width"]).to eq(1080)
+  end
+
+  it "starts the egress with the room's saved quality" do
+    put "/admin/plugins/sysaru-kit/streams/#{room.id}/settings.json",
+        params: {
+          layout: "speaker",
+          encode: { width: "1920", height: "1080", video_bitrate: "6000" },
+          destinations: [{ platform: "youtube", enabled: true, stream_key: "k1" }],
+        }
+    stub =
+      stub_request(:post, "https://livekit.example.com/twirp/livekit.Egress/StartRoomCompositeEgress")
+        .with { |req| a = JSON.parse(req.body)["advanced"]; a["width"] == 1920 && a["height"] == 1080 && a["videoBitrate"] == 6000 }
+        .to_return(status: 200, body: { egressId: "EG_2" }.to_json)
+    post "/admin/plugins/sysaru-kit/streams/#{room.id}/start.json", params: { layout: "speaker" }
+    expect(response.status).to eq(200)
+    expect(stub).to have_been_requested
+  end
+
   it "goes live with the enabled destinations" do
     stub =
       stub_request(:post, "https://livekit.example.com/twirp/livekit.Egress/StartRoomCompositeEgress")

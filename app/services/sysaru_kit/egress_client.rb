@@ -18,7 +18,7 @@ module SysaruKit
       # Starts a RoomComposite egress whose template is Kit's broadcast page.
       # LiveKit appends its own url/token/layout params after ours, so the
       # base URL carries only the per-stream access key.
-      def start_stream(room, rtmp_urls, layout, access_key)
+      def start_stream(room, rtmp_urls, layout, access_key, encode: nil)
         template_url = SysaruKit.broadcast_url(room)
         template_url += "?k=#{CGI.escape(access_key)}" if access_key.present?
 
@@ -30,7 +30,7 @@ module SysaruKit
             customBaseUrl: template_url,
             audioOnly: false,
             streamOutputs: [{ protocol: "RTMP", urls: Array(rtmp_urls) }],
-            advanced: encoding_options(layout),
+            advanced: encoding_options(layout, encode),
           )
         return result unless result[:ok]
 
@@ -76,12 +76,19 @@ module SysaruKit
         items.find { |i| (i["egressId"] || i["egress_id"]) == egress_id }
       end
 
-      def encoding_options(layout)
+      # Global defaults from the config store, overridden per stream by the
+      # room's saved encode (the Streams tab's Broadcast Quality card). A
+      # vertical layout without an explicit size takes the portrait defaults.
+      def encoding_options(layout, overrides = nil)
         encode = Config.section("encode")
         vertical = layout.to_s == "vertical"
+        overrides = (overrides || {}).to_h.transform_keys(&:to_s)
+        width = overrides["width"].presence || (vertical ? encode["vertical_width"] : encode["width"])
+        height = overrides["height"].presence || (vertical ? encode["vertical_height"] : encode["height"])
+        encode = encode.merge(overrides.slice("framerate", "video_bitrate", "audio_bitrate").compact_blank)
         {
-          width: clamp(vertical ? encode["vertical_width"] : encode["width"], :width),
-          height: clamp(vertical ? encode["vertical_height"] : encode["height"], :height),
+          width: clamp(width, :width),
+          height: clamp(height, :height),
           depth: 24,
           framerate: clamp(encode["framerate"], :framerate),
           videoCodec: "H264_MAIN",
