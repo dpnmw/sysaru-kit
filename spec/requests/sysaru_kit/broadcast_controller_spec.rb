@@ -62,6 +62,13 @@ RSpec.describe SysaruKit::BroadcastController do
     expect(json["participants"].first.keys).not_to include("email")
   end
 
+  it "cache-busts the broadcast script, since /plugins/ is served immutable" do
+    sign_in(admin)
+    get "/sysaru-kit/broadcast/morning-show"
+    src = Nokogiri::HTML5(response.body).css("script[src]").map { |n| n["src"] }.last
+    expect(src).to match(%r{/plugins/sysaru-kit/javascripts/sysaru-kit-broadcast\.js\?v=\h{12}\z})
+  end
+
   it "hides everything when the plugin is off" do
     SiteSetting.sysaru_kit_enabled = false
     sign_in(admin)

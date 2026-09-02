@@ -309,6 +309,6 @@
     }
   %>
   <script type="application/json" id="sk-boot"><%= boot.to_json.gsub("</", "<\\/").html_safe %></script>
-  <script src="<%= Discourse.base_url %>/plugins/sysaru-kit/javascripts/sysaru-kit-broadcast.js"></script>
+  <script src="<%= SysaruKit.broadcast_script_url %>"></script>
 </body>
 </html>

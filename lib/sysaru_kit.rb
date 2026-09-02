@@ -83,6 +83,28 @@ module ::SysaruKit
     end
   end
 
+  # Discourse serves everything under /plugins/ with a one year expiry and
+  # Cache-Control: immutable (see its nginx config), because those paths are
+  # normally version stamped. Ours is not, so without a cache buster a
+  # deploy that changes the broadcast script would never reach a browser or
+  # an egress Chrome that had already fetched it. Content digest, so the URL
+  # changes exactly when the file does.
+  def self.broadcast_script_url
+    "#{Discourse.base_url}/plugins/sysaru-kit/javascripts/sysaru-kit-broadcast.js?v=#{asset_digest}"
+  end
+
+  def self.asset_digest
+    @asset_digest ||=
+      begin
+        path = File.join(PLUGIN_DIR, "public", "javascripts", "sysaru-kit-broadcast.js")
+        Digest::SHA1.file(path).hexdigest[0, 12]
+      rescue StandardError
+        # No digest means no busting, so fall back to something that at
+        # least changes on every boot rather than pinning a stale file.
+        Time.now.to_i.to_s
+      end
+  end
+
   def self.broadcast_url(room)
     "#{Discourse.base_url}/sysaru-kit/broadcast/#{room.slug}"
   end
