@@ -4,19 +4,12 @@ plugins:
     type: bool
     client: true
 
-  # LiveKit connection overrides. Blank means "use Discourse Voice's
-  # voice_livekit_url / _api_key / _api_secret", which is the normal case:
-  # the broadcast egress must talk to the same LiveKit cluster the rooms live
-  # on. Override only when the egress API is reached through a different
-  # host than the WebSocket the browsers use.
-  sysaru_kit_livekit_url:
-    default: ""
-  sysaru_kit_livekit_api_key:
-    default: ""
-    secret: true
-  sysaru_kit_livekit_api_secret:
-    default: ""
-    secret: true
+  # There is no LiveKit connection here on purpose: the URL, key and secret
+  # are Discourse Voice's, and the egress must join the rooms Voice created
+  # on the cluster it created them on. This one exists only because Voice has
+  # no equivalent, and is needed solely when the egress API is reached
+  # through a different host than the WebSocket the browsers use. Blank
+  # derives it from Voice's LiveKit URL, which is almost always right.
   sysaru_kit_egress_url:
     default: ""
 

@@ -40,7 +40,9 @@ are `sysaru_kit_*`, routes live under `/sysaru-kit`, CSS classes are `sk-`.
 
 - Discourse with the core `voice` plugin enabled and configured for LiveKit
   (`voice_livekit_url`, `voice_livekit_api_key`, `voice_livekit_api_secret`).
-  Sysaru Kit reuses them; the `sysaru_kit_livekit_*` settings can override.
+  Sysaru Kit reads those directly and has no connection settings of its own,
+  because the egress must join the rooms Voice created on the cluster it
+  created them on.
 - `voice_livekit_room_policy` set to `per_room` or `all_rooms`. Going live
   raises `disabled` to `per_room` automatically and flags the room.
 - A self-hosted LiveKit server **with the egress service** (`livekit/egress`

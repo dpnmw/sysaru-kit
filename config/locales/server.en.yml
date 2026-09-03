@@ -1,10 +1,7 @@
 en:
   site_settings:
     sysaru_kit_enabled: "Enable Sysaru Kit: LiveKit audio broadcasting for Discourse Voice rooms"
-    sysaru_kit_livekit_url: "LiveKit server URL override. Blank means use Discourse Voice's LiveKit URL"
-    sysaru_kit_livekit_api_key: "LiveKit API key override. Blank means use Discourse Voice's key"
-    sysaru_kit_livekit_api_secret: "LiveKit API secret override. Blank means use Discourse Voice's secret"
-    sysaru_kit_egress_url: "LiveKit egress API URL. Blank means derived from the LiveKit URL (wss becomes https)"
+    sysaru_kit_egress_url: "LiveKit egress API URL, for the unusual case where it is not the same host as Discourse Voice's LiveKit URL. Blank derives it from that URL (wss becomes https)"
     sysaru_kit_hide_voice_sidebar: "Hide Discourse Voice's rooms section from the web sidebar (app-first forums)"
     sysaru_kit_go_live_allowed_groups: "Groups whose members may Go Live (RTMP broadcast) from rooms they are in, streaming to their own destinations"
     sysaru_kit_max_concurrent_streams: "Maximum simultaneous broadcasts across all rooms. Each composite stream needs about 2 dedicated CPU cores on the egress server, so leave at 1 on a 2-core box"

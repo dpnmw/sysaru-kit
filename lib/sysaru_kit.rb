@@ -33,28 +33,19 @@ module ::SysaruKit
     true
   end
 
-  # The kit settings are overrides; blank falls through to Voice's own
-  # LiveKit connection, which is the normal case since the egress must join
-  # the same cluster the rooms run on.
+  # The connection is Voice's, not ours. The egress has to join the very
+  # rooms Voice created on the very cluster it created them on, so a second
+  # set of credentials could only ever be wrong. Read straight through.
   def self.livekit_url
-    SiteSetting.sysaru_kit_livekit_url.presence ||
-      (SiteSetting.respond_to?(:voice_livekit_url) ? SiteSetting.voice_livekit_url : "")
+    voice? ? SiteSetting.voice_livekit_url : ""
   end
 
   def self.livekit_api_key
-    SiteSetting.sysaru_kit_livekit_api_key.presence ||
-      (SiteSetting.respond_to?(:voice_livekit_api_key) ? SiteSetting.voice_livekit_api_key : "")
+    voice? ? SiteSetting.voice_livekit_api_key : ""
   end
 
   def self.livekit_api_secret
-    SiteSetting.sysaru_kit_livekit_api_secret.presence ||
-      (
-        if SiteSetting.respond_to?(:voice_livekit_api_secret)
-          SiteSetting.voice_livekit_api_secret
-        else
-          ""
-        end
-      )
+    voice? ? SiteSetting.voice_livekit_api_secret : ""
   end
 
   # The Twirp services listen over HTTP(S) on the same host that serves the
