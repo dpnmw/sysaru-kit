@@ -24,6 +24,12 @@
     --font: "<%= design[:font_family] %>", system-ui, sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* Every optional badge is toggled through the `hidden` attribute, and the
+     browser's own [hidden] rule is only a UA default: any author `display`
+     wins over it. Without this, a badge whose class sets display (ON AIR,
+     REC, the listener count, the CTA) is on screen permanently regardless
+     of what the page decides. */
+  [hidden] { display: none !important; }
   /* Egress-safe: nothing the recorder could capture by accident. */
   html, body { width: 100%; height: 100%; overflow: hidden; cursor: none; user-select: none; scrollbar-width: none; }
   ::-webkit-scrollbar { display: none; }
