@@ -27,13 +27,16 @@ const TOGGLES = [
   { key: "show_room_name", title: "Room Name", desc: "Room title on the stage" },
   { key: "show_site_name", title: "Site Name", desc: "Forum name, bottom left" },
   { key: "show_logo", title: "Logo", desc: "Your logo, bottom left (upload it on the Design tab)" },
-  { key: "show_cta", title: "Call To Action", desc: "Button linking viewers to your chosen URL" },
+  { key: "show_cta", title: "Call To Action", desc: "A promotional line along the bottom of the stage" },
   { key: "show_chat_ticker", title: "Chat Ticker", desc: "Rotates the room's chat messages as a lower third" },
 ];
 
 const CTA_FIELDS = [
-  { key: "cta_text", title: "CTA Text", desc: "Button label" },
-  { key: "cta_url", title: "CTA URL", desc: "Where the button points (http or https)" },
+  {
+    key: "cta_text",
+    title: "CTA Text",
+    desc: "The line itself, e.g. \"Listen live on sysaru.app\". The stage is captured as video, so it is shown as text and cannot be clicked",
+  },
 ];
 
 // Broadcast tab: the dynamic features of the broadcast page (the

@@ -19,7 +19,7 @@ RSpec.describe SysaruKit::AdminConfigsController do
     get "/admin/plugins/sysaru-kit/configs/features.json"
     expect(response.status).to eq(200)
     keys = response.parsed_body["configs"].map { |c| c["key"] }
-    expect(keys).to include("show_chat_ticker", "show_recording_badge", "cta_url")
+    expect(keys).to include("show_chat_ticker", "show_recording_badge", "cta_text")
   end
 
   it "404s unknown sections" do

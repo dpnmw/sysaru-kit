@@ -26,13 +26,15 @@ RSpec.describe SysaruKit::PageConfig do
     expect(config[:design][:background_image_opacity]).to eq(0.06)
   end
 
-  it "only enables the CTA with an http(s) URL" do
+  it "only enables the CTA once there is a line to show" do
     SysaruKit::Config.write("features", "show_cta", "true")
-    SysaruKit::Config.write("features", "cta_url", "javascript:alert(1)")
+    SysaruKit::Config.write("features", "cta_text", "")
     expect(described_class.build(room, "speaker")[:features][:cta]).to be(false)
 
-    SysaruKit::Config.write("features", "cta_url", "https://sysaru.app")
-    expect(described_class.build(room, "speaker")[:features][:cta]).to be(true)
+    SysaruKit::Config.write("features", "cta_text", "Listen live on sysaru.app")
+    features = described_class.build(room, "speaker")[:features]
+    expect(features[:cta]).to be(true)
+    expect(features[:cta_text]).to eq("Listen live on sysaru.app")
   end
 
   it "prefers the portrait image for the vertical layout" do

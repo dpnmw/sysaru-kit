@@ -64,9 +64,11 @@ module SysaruKit
           site_name: truthy?(features["show_site_name"]),
           logo: truthy?(features["show_logo"]) && logo_url.present?,
           hero_speaker_swap: truthy?(features["hero_speaker_swap"]),
-          cta: truthy?(features["show_cta"]) && safe_url?(features["cta_url"]),
-          cta_text: features["cta_text"].presence || "Subscribe Now",
-          cta_url: safe_url?(features["cta_url"]) ? features["cta_url"].to_s : "",
+          # A text banner, not a link: the page is captured as video, so
+          # nothing on it can be clicked. Write the destination into the text
+          # if viewers need to know where to go.
+          cta: truthy?(features["show_cta"]) && features["cta_text"].present?,
+          cta_text: features["cta_text"].to_s,
           chat_ticker: truthy?(features["show_chat_ticker"]),
           recording_badge: truthy?(features["show_recording_badge"]),
           hand_raised: truthy?(features["show_hand_raised"]),
@@ -106,13 +108,6 @@ module SysaruKit
       Float(value.to_s).clamp(0.0, 1.0)
     rescue ArgumentError, TypeError
       DEFAULT_OPACITY
-    end
-
-    def self.safe_url?(value)
-      uri = URI.parse(value.to_s)
-      %w[http https].include?(uri.scheme) && uri.host.present?
-    rescue URI::InvalidURIError
-      false
     end
   end
 end

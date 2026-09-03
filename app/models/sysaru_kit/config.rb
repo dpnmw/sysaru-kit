@@ -39,7 +39,6 @@ module SysaruKit
         "show_logo" => "true",
         "show_cta" => "false",
         "cta_text" => "Subscribe Now",
-        "cta_url" => "",
         "hero_speaker_swap" => "true",
         "show_chat_ticker" => "true",
         "show_recording_badge" => "true",
