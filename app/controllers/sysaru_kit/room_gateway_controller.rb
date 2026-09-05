@@ -35,7 +35,6 @@ module SysaruKit
                voice_rooms: SysaruKit.voice_rooms_ready?,
                livekit: SysaruKit.livekit_configured?,
                room_policy: SiteSetting.respond_to?(:voice_livekit_room_policy) ? SiteSetting.voice_livekit_room_policy : nil,
-               hide_web_sidebar: SiteSetting.sysaru_kit_hide_voice_sidebar,
                layouts: Broadcast::LAYOUTS,
                platforms: StreamDestination::PLATFORMS,
                live_room_ids: (SysaruKit.enabled? ? Broadcast.live.pluck(:room_id) : []),

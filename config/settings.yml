@@ -13,11 +13,6 @@ plugins:
   sysaru_kit_egress_url:
     default: ""
 
-  sysaru_kit_hide_voice_sidebar:
-    default: false
-    type: bool
-    client: true
-
   sysaru_kit_go_live_allowed_groups:
     type: group_list
     list_type: compact

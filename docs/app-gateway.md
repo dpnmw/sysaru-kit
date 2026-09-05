@@ -20,7 +20,6 @@ cache that for a day.
   "voice_rooms": true,
   "livekit": true,
   "room_policy": "per_room",
-  "hide_web_sidebar": false,
   "layouts": ["speaker", "grid", "vertical"],
   "platforms": ["youtube", "facebook", "twitch", "kick", "custom"],
   "live_room_ids": [3]
