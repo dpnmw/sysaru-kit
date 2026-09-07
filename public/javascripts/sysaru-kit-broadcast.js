@@ -495,7 +495,30 @@
     render();
   }
 
+  // ?debug=1 narrates the LiveKit handshake on the page. Off by default,
+  // because this text would otherwise go out on air; on, it is the only way
+  // to see why a browser source is silent, since a switcher has no console.
+  var DEBUG = /[?&]debug=1\b/.test(location.search);
+  function debug(message) {
+    if (!DEBUG) return;
+    var el = document.getElementById("sk-debug");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "sk-debug";
+      el.style.cssText =
+        "position:fixed;left:0;bottom:0;z-index:9999;max-width:100%;padding:6px 10px;" +
+        "background:rgba(0,0,0,.75);color:#0f0;font:12px monospace;white-space:pre-wrap";
+      document.body.appendChild(el);
+    }
+    el.textContent += (el.textContent ? "\n" : "") + message;
+  }
+
   function connect(LK) {
+    debug(
+      "sdk=" + (LK ? "loaded" : "MISSING") +
+      " url=" + (LIVEKIT_URL || "MISSING") +
+      " token=" + (LIVEKIT_TOKEN ? "present" : "MISSING")
+    );
     if (!LK || !LIVEKIT_URL || !LIVEKIT_TOKEN) {
       setStatus(PREVIEW ? "" : "No LiveKit connection");
       signalStart();
@@ -516,6 +539,7 @@
     });
 
     room.on(LK.RoomEvent.TrackSubscribed, function (track, _pub, participant) {
+      debug("track " + track.kind + " from " + participant.identity);
       if (track.kind === "audio") {
         attachAudio(participant.identity, track);
         upsert(participant.identity, participant.name).hasAudio = true;
@@ -556,6 +580,20 @@
         return;
       }
       setStatus("Audio blocked. Click the page to start it.");
+
+      // A click is the reliable unblock, but nothing can click a browser
+      // source, so keep asking for a while as well. Chromium grants playback
+      // once its media engagement allows it, so a retry can recover without
+      // anyone touching the page.
+      var tries = 0;
+      var retry = setInterval(function () {
+        if (room.canPlaybackAudio || ++tries > 10) {
+          clearInterval(retry);
+          return;
+        }
+        room.startAudio().catch(function () {});
+      }, 2000);
+
       document.addEventListener(
         "click",
         function () {
@@ -583,6 +621,10 @@
       setStatus("");
       syncRoom(room, LK);
     });
+    room.on(LK.RoomEvent.ConnectionStateChanged, function (state) {
+      debug("connection " + state);
+    });
+
     room.on(LK.RoomEvent.Disconnected, function () {
       // The SFU room ended (Voice deletes empty rooms) or the egress is
       // being torn down. Clear the stage rather than showing ghosts.
