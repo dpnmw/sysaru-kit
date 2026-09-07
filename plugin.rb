@@ -29,6 +29,7 @@ after_initialize do
   end
 
   require_relative "lib/sysaru_kit/livekit"
+  require_relative "lib/sysaru_kit/scenes"
   require_relative "lib/sysaru_kit/capture"
   require_relative "lib/sysaru_kit/livekit_eligibility"
   require_relative "lib/sysaru_kit/webhook_extension"

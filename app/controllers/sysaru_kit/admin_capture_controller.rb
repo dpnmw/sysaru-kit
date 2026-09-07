@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # The Capture tab: per-room URLs to paste into an external switcher, and the
-  # keys behind them.
+  # The Capture tab: per-room keys for an external switcher, the scene URLs
+  # built from them, and whether anything is actually attached.
   #
-  # A key is only created when an admin asks for one, so a forum that never
-  # opens this tab hands out no credentials. Regenerating is the revoke: the
-  # old URL 404s the moment the new key is written.
+  # Keys are only created when an admin asks, so a forum that never opens this
+  # tab hands out no credentials. Deleting a key is the revoke, and it takes
+  # effect on the next request.
   class AdminCaptureController < ::Admin::AdminController
     requires_plugin SysaruKit::PLUGIN_NAME
 
@@ -17,34 +17,60 @@ module SysaruKit
       render json: {
                configured: SysaruKit.livekit_configured?,
                layouts: Broadcast::LAYOUTS,
-               rooms:
-                 rooms.map do |room|
-                   key = SysaruKit::Capture.key(room.id)
-                   {
-                     id: room.id,
-                     name: room.name,
-                     slug: room.slug,
-                     live: live_ids.include?(room.id),
-                     enabled: key.present?,
-                     url: key.present? ? SysaruKit::Capture.url(room, key: key) : nil,
-                   }
-                 end,
+               scenes: SysaruKit::Scenes.list,
+               max_keys: SysaruKit::Capture::MAX_KEYS_PER_ROOM,
+               rooms: rooms.map { |room| room_json(room, live: live_ids.include?(room.id)) },
              }
     end
 
     def create
       room = find_room
-      SysaruKit::Capture.regenerate!(room.id)
-      render json: { id: room.id, enabled: true, url: SysaruKit::Capture.url(room) }
+      SysaruKit::Capture.create!(
+        room.id,
+        name: params[:name],
+        expires_in_days: params[:expires_in_days],
+      )
+      render json: room_json(room)
+    rescue Discourse::InvalidParameters
+      render_json_error(
+        "That room already has the maximum of #{SysaruKit::Capture::MAX_KEYS_PER_ROOM} capture keys.",
+      )
     end
 
     def destroy
       room = find_room
-      SysaruKit::Capture.revoke!(room.id)
-      render json: { id: room.id, enabled: false, url: nil }
+      SysaruKit::Capture.revoke!(room.id, params[:id])
+      render json: room_json(room)
     end
 
     private
+
+    def room_json(room, live: nil)
+      live = Broadcast.live.exists?(room_id: room.id) if live.nil?
+
+      {
+        id: room.id,
+        name: room.name,
+        slug: room.slug,
+        live: live,
+        # nil when LiveKit could not be asked, which the tab shows as unknown
+        # rather than claiming nobody is connected.
+        connected: SysaruKit::Capture.connected(room),
+        keys:
+          SysaruKit::Capture.all(room.id).map do |row|
+            {
+              id: row["id"],
+              name: row["name"],
+              created_at: row["created_at"],
+              expires_at: row["expires_at"],
+              expired: SysaruKit::Capture.expired?(row),
+              # The key itself only leaves the server inside a URL, and only
+              # to an admin who is already looking at this page.
+              url: SysaruKit::Capture.url(room, row["key"]),
+            }
+          end,
+      }
+    end
 
     def find_room
       ::Voice::Room.find_by(id: params[:room_id]) || raise(Discourse::NotFound)

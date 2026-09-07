@@ -9,7 +9,7 @@ module SysaruKit
     TRUTHY = %w[true t 1 yes on].freeze
     DEFAULT_OPACITY = 0.06
 
-    def self.build(room, layout, broadcast: nil, schedule: nil)
+    def self.build(room, layout, broadcast: nil, schedule: nil, overrides: nil)
       design = Config.section("design")
       features = Config.section("features")
       live = broadcast || Broadcast.live.find_by(room_id: room.id)
@@ -53,7 +53,8 @@ module SysaruKit
             color(design["cta_background_color"], color(design["accent_color"], "#d4af37")),
           cta_text_color: color(design["cta_text_color"], "#0f172a"),
         },
-        features: {
+        transparent: overrides&.dig(:transparent) ? true : false,
+        features: apply_overrides({
           animated_background: truthy?(features["animated_background"]),
           background_image: truthy?(features["show_background_image"]) && background_image.present?,
           live_badge: truthy?(features["show_live_badge"]),
@@ -73,8 +74,35 @@ module SysaruKit
           recording_badge: truthy?(features["show_recording_badge"]),
           hand_raised: truthy?(features["show_hand_raised"]),
           join_toasts: truthy?(features["show_join_toasts"]),
-        },
+        }, overrides),
       }
+    end
+
+    # Scenes subtract, never add. An element the plugin config has switched
+    # off stays off however a capture URL asks for it, so a scene cannot
+    # reveal something an admin deliberately hid.
+    def self.apply_overrides(features, overrides)
+      return features if overrides.blank?
+
+      keep = overrides[:only]
+      hide = overrides[:hide]
+      return features if keep.blank? && hide.blank?
+
+      features.each_with_object({}) do |(key, value), out|
+        name = key.to_s
+        # cta_text rides along with the cta flag and is not a toggle itself.
+        if !SysaruKit::Scenes::ALL.include?(name)
+          out[key] = value
+          next
+        end
+
+        out[key] =
+          if keep.present?
+            value && keep.include?(name)
+          else
+            value && !hide.include?(name)
+          end
+      end
     end
 
     def self.truthy?(value)

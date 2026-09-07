@@ -61,7 +61,15 @@ module SysaruKit
         if @preview || @capture
           SysaruKit::Livekit.egress_token(@room)
         end
-      @page_config = PageConfig.build(@room, @layout, broadcast: @broadcast)
+      # Scene params are read for capture and preview only. Egress builds its
+      # own URL and carries none, so its render is unchanged either way; not
+      # reading them there keeps the recorder's frame provably identical to
+      # what the Streams tab configured.
+      overrides =
+        if @capture || @preview
+          SysaruKit::Scenes.overrides_from(params)
+        end
+      @page_config = PageConfig.build(@room, @layout, broadcast: @broadcast, overrides: overrides)
       @assets_version = defined?(DiscourseVoiceAssets::VERSION) ? DiscourseVoiceAssets::VERSION : nil
 
       response.headers["Content-Security-Policy"] = BROADCAST_CSP

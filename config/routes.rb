@@ -51,6 +51,6 @@ Discourse::Application.routes.draw do
     # behind them. POST mints or rotates, DELETE revokes.
     get "/capture" => "sysaru_kit/admin_capture#index"
     post "/capture/:room_id" => "sysaru_kit/admin_capture#create"
-    delete "/capture/:room_id" => "sysaru_kit/admin_capture#destroy"
+    delete "/capture/:room_id/:id" => "sysaru_kit/admin_capture#destroy"
   end
 end

@@ -625,14 +625,73 @@
     font-size: 0.78rem;
   }
 
-  &__actions {
+  &__pickers {
     display: flex;
     gap: 0.4rem;
-    flex-wrap: wrap;
+
+    select {
+      font-size: 0.8rem;
+    }
+  }
+
+  &__room {
     align-items: flex-start;
   }
 
+  &__key {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    background: var(--primary-very-low);
+    border: 1px solid var(--primary-low);
+  }
+
+  &__keyhead {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  &__keyactions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+
+  &__meta {
+    font-size: 0.75rem;
+    color: var(--primary-medium);
+  }
+
+  // Whether a switcher is actually attached. Unknown is its own state, not a
+  // dressed-up zero: LiveKit being unreachable is a different problem from
+  // nobody having opened the URL.
+  &__conn {
+    margin-left: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+
+    &--on {
+      color: var(--success);
+    }
+
+    &--off {
+      color: var(--primary-medium);
+    }
+
+    &--unknown {
+      color: var(--primary-medium);
+      font-style: italic;
+    }
+  }
+
   &__tag {
+    &--dead {
+      color: var(--danger);
+      background: var(--danger-low);
+    }
+
     margin-left: 0.4rem;
     padding: 0.1rem 0.4rem;
     border-radius: 999px;

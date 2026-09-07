@@ -17,19 +17,23 @@ const BASE = "/admin/plugins/sysaru-kit/capture";
 //
 // The broadcast page has always been an ordinary LiveKit viewer, subscribe
 // only and hidden. Egress does not make it render; it renders on its own, and
-// egress only adds a server-side Chrome and an encoder that LiveKit bills as
+// egress only adds a server-side Chrome and an encoder LiveKit bills as
 // transcode minutes on top of the connection. Hand the same page to OBS and
-// the operator's machine does that work instead, to any RTMP they like.
+// the operator's machine does that work, to any RTMP they like.
 export default class SkCapture extends Component {
   @service dialog;
   @service toasts;
 
   @tracked rooms = [];
   @tracked layouts = ["speaker", "grid", "vertical"];
+  @tracked scenes = [];
   @tracked configured = true;
+  @tracked maxKeys = 10;
+
   @tracked layout = "speaker";
+  @tracked scene = "full";
   @tracked loading = true;
-  @tracked busyId = null;
+  @tracked busy = false;
 
   constructor() {
     super(...arguments);
@@ -42,7 +46,9 @@ export default class SkCapture extends Component {
       const data = await ajax(`${BASE}.json`);
       this.rooms = data.rooms || [];
       this.layouts = data.layouts || this.layouts;
+      this.scenes = data.scenes || [];
       this.configured = data.configured;
+      this.maxKeys = data.max_keys ?? this.maxKeys;
     } catch (e) {
       popupAjaxError(e);
     } finally {
@@ -50,10 +56,49 @@ export default class SkCapture extends Component {
     }
   }
 
-  // The stored URL carries the layout the server defaulted to; the picker
-  // rewrites it so a switcher can point each scene at a different one.
-  urlFor = (room) =>
-    room.url ? room.url.replace(/layout=[^&]*/, `layout=${this.layout}`) : null;
+  get sceneInfo() {
+    return this.scenes.find((s) => s.name === this.scene) || null;
+  }
+
+  // The server builds each URL with the default scene; the pickers rewrite it
+  // so one key serves every scene rather than needing a key per scene.
+  urlFor = (key) => {
+    if (!key.url) {
+      return "";
+    }
+    const url = new URL(key.url, window.location.origin);
+    url.searchParams.set("layout", this.layout);
+    url.searchParams.delete("bg");
+    url.searchParams.delete("only");
+
+    const scene = this.sceneInfo;
+    if (scene && scene.name !== "full") {
+      url.searchParams.set("bg", "transparent");
+      if (scene.keep) {
+        url.searchParams.set("only", scene.keep.join(","));
+      }
+    }
+    return url.toString();
+  };
+
+  connectedLabel = (room) => {
+    if (room.connected === null || room.connected === undefined) {
+      return "Connection unknown";
+    }
+    if (room.connected === 0) {
+      return "Nothing connected";
+    }
+    return room.connected === 1
+      ? "1 capture connected"
+      : `${room.connected} captures connected`;
+  };
+
+  connectedState = (room) => {
+    if (room.connected === null || room.connected === undefined) {
+      return "unknown";
+    }
+    return room.connected > 0 ? "on" : "off";
+  };
 
   @action
   setLayout(event) {
@@ -61,39 +106,57 @@ export default class SkCapture extends Component {
   }
 
   @action
-  async enable(room) {
-    this.busyId = room.id;
+  setScene(event) {
+    this.scene = event.target.value;
+  }
+
+  @action
+  async addKey(room) {
+    if (this.busy) {
+      return;
+    }
+    const name = window.prompt(
+      `Name this capture key for ${room.name}, so you know whose it is when you revoke it.`,
+      "OBS"
+    );
+    if (name === null) {
+      return;
+    }
+    const days = window.prompt(
+      "Expire it after how many days? Leave blank to never expire.",
+      ""
+    );
+    if (days === null) {
+      return;
+    }
+
+    this.busy = true;
     try {
-      await ajax(`${BASE}/${room.id}.json`, { type: "POST" });
+      await ajax(`${BASE}/${room.id}.json`, {
+        type: "POST",
+        data: { name, expires_in_days: days },
+      });
       await this.load();
       this.toasts.success({
-        data: { message: `Capture URL ready for ${room.name}` },
+        data: { message: "Capture key created" },
         duration: 3000,
       });
     } catch (e) {
       popupAjaxError(e);
     } finally {
-      this.busyId = null;
+      this.busy = false;
     }
   }
 
   @action
-  regenerate(room) {
-    this.dialog.yesNoConfirm({
-      message: `Replace the capture URL for ${room.name}? Anything still using the old one stops working immediately, including a capture that is on air right now.`,
-      didConfirm: () => this.enable(room),
-    });
-  }
-
-  @action
-  revoke(room) {
+  revoke(room, key) {
     this.dialog.deleteConfirm({
-      title: `Turn off capture for ${room.name}?`,
+      title: `Revoke ${key.name}?`,
       message:
-        "The URL stops working at once. Server-side streaming from the Streams tab is unaffected.",
+        "Its URL stops working at once, including a capture that is on air right now. Other keys for this room keep working.",
       didConfirm: async () => {
         try {
-          await ajax(`${BASE}/${room.id}.json`, { type: "DELETE" });
+          await ajax(`${BASE}/${room.id}/${key.id}.json`, { type: "DELETE" });
           await this.load();
         } catch (e) {
           popupAjaxError(e);
@@ -103,16 +166,14 @@ export default class SkCapture extends Component {
   }
 
   @action
-  async copy(room) {
-    const url = this.urlFor(room);
+  async copy(key) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(this.urlFor(key));
       this.toasts.success({
         data: { message: "Capture URL copied" },
         duration: 2000,
       });
     } catch {
-      // Clipboard access is denied in some contexts; the field is selectable.
       this.toasts.error({
         data: { message: "Could not copy. Select the URL and copy it." },
         duration: 4000,
@@ -140,17 +201,17 @@ export default class SkCapture extends Component {
               The broadcast page is a normal LiveKit viewer: it subscribes to
               the room, renders your layout and branding, and publishes
               nothing. Give that page to a switcher on your own machine and it
-              encodes the stream instead of LiveKit's egress, which is billed
+              encodes the stream, instead of LiveKit's egress which is billed
               as transcode minutes on top of the connection. The conversation
               still runs on LiveKit; only the encoding moves.
             </p>
             <ol class="sk-steps">
-              <li>Turn on capture for a room below and copy its URL.</li>
+              <li>Add a capture key to a room below and copy its URL.</li>
               <li>
                 In OBS, add a
                 <strong>Browser</strong>
-                source and paste the URL. Set it to 1920 by 1080 for the
-                speaker and grid layouts, or 1080 by 1920 for vertical.
+                source and paste it. Use 1920 by 1080 for the speaker and grid
+                layouts, or 1080 by 1920 for vertical.
               </li>
               <li>
                 Tick
@@ -158,14 +219,14 @@ export default class SkCapture extends Component {
                 on that source, or you will see the room and hear nothing.
               </li>
               <li>
-                Add your own camera, overlays and scenes around it, then stream
+                Add more sources for the other scenes, stack them, and stream
                 to any RTMP destination OBS supports.
               </li>
             </ol>
             <p class="sk-pcard__desc">
-              vMix, Wirecast, XSplit, Ecamm Live and mimoLive all take a web
-              page the same way; the source is called a Web Browser or Web Page
-              input. Anything that can render a URL and encode works.
+              vMix, Wirecast, XSplit, Ecamm Live and mimoLive take a web page
+              the same way; the input is called a Web Browser or Web Page
+              source. Anything that renders a URL and encodes will work.
             </p>
           </div>
         </div>
@@ -174,66 +235,101 @@ export default class SkCapture extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading">
               Rooms
-              <select {{on "change" this.setLayout}}>
-                {{#each this.layouts as |l|}}
-                  <option value={{l}} selected={{if (eq l this.layout) true}}>
-                    {{l}}
-                  </option>
-                {{/each}}
-              </select>
+              <span class="sk-capture__pickers">
+                <select {{on "change" this.setScene}}>
+                  {{#each this.scenes as |s|}}
+                    <option
+                      value={{s.name}}
+                      selected={{if (eq s.name this.scene) true}}
+                    >{{s.label}}</option>
+                  {{/each}}
+                </select>
+                <select {{on "change" this.setLayout}}>
+                  {{#each this.layouts as |l|}}
+                    <option
+                      value={{l}}
+                      selected={{if (eq l this.layout) true}}
+                    >{{l}}</option>
+                  {{/each}}
+                </select>
+              </span>
             </h3>
+
+            {{#if this.sceneInfo}}
+              <p class="sk-pcard__desc">{{this.sceneInfo.description}}</p>
+            {{/if}}
             <p class="sk-pcard__desc">
-              A capture URL lets whoever holds it hear the room, so treat it
-              like a password. Regenerate to revoke one that has got out.
+              Every scene except Full stage renders on transparency, so stack
+              it over your own background. A capture URL lets whoever holds it
+              hear the room, so treat it like a password.
             </p>
 
             {{#unless this.loading}}
               {{#each this.rooms as |room|}}
-                <div class="sk-prow sk-capture__row">
+                <div class="sk-prow sk-capture__room">
                   <div class="sk-prow__label">
                     <div class="sk-prow__title">
                       {{room.name}}
                       {{#if room.live}}
                         <span class="sk-capture__tag">On air</span>
                       {{/if}}
+                      <span
+                        class="sk-capture__conn sk-capture__conn--{{this.connectedState
+                          room
+                        }}"
+                      >{{this.connectedLabel room}}</span>
                     </div>
-                    {{#if room.enabled}}
-                      <input
-                        class="sk-capture__url"
-                        type="text"
-                        readonly
-                        value={{this.urlFor room}}
-                      />
+
+                    {{#each room.keys as |key|}}
+                      <div class="sk-capture__key">
+                        <div class="sk-capture__keyhead">
+                          <strong>{{key.name}}</strong>
+                          {{#if key.expired}}
+                            <span
+                              class="sk-capture__tag sk-capture__tag--dead"
+                            >Expired</span>
+                          {{else if key.expires_at}}
+                            <span class="sk-capture__meta">expires
+                              {{key.expires_at}}</span>
+                          {{/if}}
+                        </div>
+                        {{#unless key.expired}}
+                          <input
+                            class="sk-capture__url"
+                            type="text"
+                            readonly
+                            value={{this.urlFor key}}
+                          />
+                        {{/unless}}
+                        <div class="sk-capture__keyactions">
+                          {{#unless key.expired}}
+                            <DButton
+                              @action={{fn this.copy key}}
+                              @translatedLabel="Copy"
+                              class="btn-primary btn-small"
+                            />
+                          {{/unless}}
+                          <DButton
+                            @action={{fn this.revoke room key}}
+                            @translatedLabel="Revoke"
+                            class="btn-danger btn-small"
+                          />
+                        </div>
+                      </div>
                     {{else}}
-                      <div class="sk-prow__desc">Capture is off. Turn it on to
-                        get a URL for this room.</div>
-                    {{/if}}
+                      <div class="sk-prow__desc">No capture keys. Add one to
+                        stream this room from your own switcher.</div>
+                    {{/each}}
                   </div>
-                  <div class="sk-prow__control sk-capture__actions">
-                    {{#if room.enabled}}
-                      <DButton
-                        @action={{fn this.copy room}}
-                        @translatedLabel="Copy"
-                        class="btn-primary btn-small"
-                      />
-                      <DButton
-                        @action={{fn this.regenerate room}}
-                        @translatedLabel="Regenerate"
-                        class="btn-default btn-small"
-                      />
-                      <DButton
-                        @action={{fn this.revoke room}}
-                        @translatedLabel="Turn off"
-                        class="btn-danger btn-small"
-                      />
-                    {{else}}
-                      <DButton
-                        @action={{fn this.enable room}}
-                        @disabled={{eq this.busyId room.id}}
-                        @translatedLabel="Turn on"
-                        class="btn-primary btn-small"
-                      />
-                    {{/if}}
+
+                  <div class="sk-prow__control">
+                    <DButton
+                      @action={{fn this.addKey room}}
+                      @disabled={{this.busy}}
+                      @icon="plus"
+                      @translatedLabel="Add key"
+                      class="btn-default btn-small"
+                    />
                   </div>
                 </div>
               {{else}}
