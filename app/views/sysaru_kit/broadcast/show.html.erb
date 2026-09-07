@@ -310,9 +310,23 @@
 
   <%
     broadcast_base = SysaruKit.broadcast_url(@room)
-    # Live broadcast: carry the egress key on the feeds. Staff preview of a
-    # not-live room has no key; those fetches ride the admin session cookie.
-    key_qs = @broadcast ? "?k=#{CGI.escape(@broadcast.access_key.to_s)}" : ""
+    # The feeds are separate requests through the same gate as this page, so
+    # whatever got us in has to ride along on them too. A capture browser has
+    # no cookie and no egress key, and without this its roster fetch 404s: the
+    # page connects to LiveKit fine and still shows "waiting for speakers",
+    # because anyone not publishing audio only ever appears via this feed.
+    #
+    # Capture first: during a live broadcast BOTH keys exist, and the capture
+    # browser holds only its own.
+    key_qs =
+      if @capture_key.present?
+        "?c=#{CGI.escape(@capture_key)}"
+      elsif @broadcast
+        "?k=#{CGI.escape(@broadcast.access_key.to_s)}"
+      else
+        # Staff preview: these fetches ride the admin session cookie.
+        ""
+      end
     boot = {
       config: @page_config,
       preview: @preview,

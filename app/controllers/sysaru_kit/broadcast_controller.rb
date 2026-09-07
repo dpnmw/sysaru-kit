@@ -103,6 +103,9 @@ module SysaruKit
     def authorize_egress!
       @broadcast = Broadcast.live.find_by(room_id: @room.id)
       @capture = SysaruKit::Capture.valid?(@room.id, params[:c])
+      # Held for the view: the feeds are separate requests through this same
+      # gate, and a capture browser has no cookie to fall back on.
+      @capture_key = params[:c].to_s if @capture
       return if @capture || valid_access_key? || current_user&.staff?
 
       raise Discourse::NotFound
