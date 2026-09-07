@@ -273,6 +273,15 @@ export default class SkCapture extends Component {
                       {{#if room.live}}
                         <span class="sk-capture__tag">On air</span>
                       {{/if}}
+                      {{#unless room.livekit}}
+                        <span
+                          class="sk-capture__tag sk-capture__tag--dead"
+                        >Not on LiveKit</span>
+                      {{else if (eq room.transport "mesh")}}
+                        <span
+                          class="sk-capture__tag sk-capture__tag--dead"
+                        >Pinned to mesh</span>
+                      {{/unless}}
                       <span
                         class="sk-capture__conn sk-capture__conn--{{this.connectedState
                           room
@@ -281,7 +290,20 @@ export default class SkCapture extends Component {
                     </div>
 
                     <div class="sk-capture__keys">
-                      {{#each room.keys as |key|}}
+                      {{#unless room.livekit}}
+                      <div class="sk-prow__desc">This room runs peer to peer,
+                        so its audio never reaches LiveKit and a capture shows
+                        an empty stage with everyone's mic off. Turn on the
+                        SFU for this room in Discourse Voice, then have
+                        everyone leave before rejoining.</div>
+                    {{else if (eq room.transport "mesh")}}
+                      <div class="sk-prow__desc">The SFU is on for this room,
+                        but the call in progress started before it was and is
+                        pinned to peer to peer for its lifetime. A capture
+                        will show an empty stage until everyone leaves and
+                        rejoins.</div>
+                    {{/unless}}
+                    {{#each room.keys as |key|}}
                         <div class="sk-capture__key">
                           <div class="sk-capture__keyhead">
                             <strong>{{key.name}}</strong>

@@ -53,6 +53,12 @@ module SysaruKit
         name: room.name,
         slug: room.slug,
         live: live,
+        # A room Voice is running peer to peer never reaches the SFU, so a
+        # capture browser connects to an empty LiveKit room and renders a
+        # stage with nobody on it. Nothing about the capture is wrong in that
+        # case and there is no way to tell from the page, so the tab says so.
+        livekit: livekit_available?(room),
+        transport: (::Voice::ParticipantTracker.pinned_transport(room.id) rescue nil),
         # nil when LiveKit could not be asked, which the tab shows as unknown
         # rather than claiming nobody is connected.
         connected: SysaruKit::Capture.connected(room),
@@ -70,6 +76,12 @@ module SysaruKit
             }
           end,
       }
+    end
+
+    def livekit_available?(room)
+      ::Voice::Livekit.available_for?(room)
+    rescue StandardError
+      nil
     end
 
     def find_room
