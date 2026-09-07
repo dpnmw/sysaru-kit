@@ -30,6 +30,10 @@ export default {
           label: "sysaru_kit.admin.preview_title",
           route: "adminPlugins.show.sk-preview",
         },
+        {
+          label: "sysaru_kit.admin.capture_title",
+          route: "adminPlugins.show.sk-capture",
+        },
       ]);
     });
   },

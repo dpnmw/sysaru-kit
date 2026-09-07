@@ -16,3 +16,5 @@ en:
         streams_description: "Go live to RTMP destinations, set quality per room, switch layouts, stop streams"
         preview_title: "Preview"
         preview_description: "See how the stream looks before going live"
+        capture_title: "Capture"
+        capture_description: "Stream from your own switcher instead of paying for egress"

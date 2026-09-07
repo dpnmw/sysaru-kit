@@ -29,6 +29,7 @@ after_initialize do
   end
 
   require_relative "lib/sysaru_kit/livekit"
+  require_relative "lib/sysaru_kit/capture"
   require_relative "lib/sysaru_kit/livekit_eligibility"
   require_relative "lib/sysaru_kit/webhook_extension"
   require_relative "app/models/sysaru_kit/config"
@@ -42,6 +43,7 @@ after_initialize do
   require_relative "app/services/sysaru_kit/page_config"
   require_relative "app/controllers/sysaru_kit/admin_controller"
   require_relative "app/controllers/sysaru_kit/admin_configs_controller"
+  require_relative "app/controllers/sysaru_kit/admin_capture_controller"
   require_relative "app/controllers/sysaru_kit/admin_uploads_controller"
   require_relative "app/controllers/sysaru_kit/broadcast_controller"
   require_relative "app/controllers/sysaru_kit/streams_controller"

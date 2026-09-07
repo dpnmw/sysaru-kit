@@ -30,6 +30,7 @@ Discourse::Application.routes.draw do
       get "/sk-design" => "sysaru_kit/admin#index"
       get "/sk-streams" => "sysaru_kit/admin#index"
       get "/sk-preview" => "sysaru_kit/admin#index"
+      get "/sk-capture" => "sysaru_kit/admin#index"
     end
   end
 
@@ -45,5 +46,11 @@ Discourse::Application.routes.draw do
     put "/streams/:room_id/settings" => "sysaru_kit/streams#save_settings"
     put "/streams/:room_id/schedule" => "sysaru_kit/streams#schedule"
     delete "/streams/:room_id/schedule" => "sysaru_kit/streams#unschedule"
+
+    # Capture: URLs for an external switcher's browser source, and the keys
+    # behind them. POST mints or rotates, DELETE revokes.
+    get "/capture" => "sysaru_kit/admin_capture#index"
+    post "/capture/:room_id" => "sysaru_kit/admin_capture#create"
+    delete "/capture/:room_id" => "sysaru_kit/admin_capture#destroy"
   end
 end

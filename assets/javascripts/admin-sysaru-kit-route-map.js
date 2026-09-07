@@ -7,5 +7,6 @@ export default {
     this.route("sk-design");
     this.route("sk-streams");
     this.route("sk-preview");
+    this.route("sk-capture");
   },
 };

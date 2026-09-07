@@ -1,11 +1,19 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # The broadcast page and its two data feeds. Loaded by LiveKit's egress
-  # recorder (headless Chrome, cookieless, cannot send auth headers), so
-  # access is by a per-stream key baked into the egress template URL, or by
-  # a staff session for the admin preview. Everyone else gets a 404 so the
-  # route never confirms that a room exists.
+  # The broadcast page and its two data feeds. Three ways in, because three
+  # different things load it:
+  #
+  #   egress   — LiveKit's recorder (headless Chrome, cookieless, cannot send
+  #              auth headers), by the per-stream key in the template URL.
+  #              LiveKit appends its own url= and token=.
+  #   capture  — an external switcher's browser source (OBS and friends), by
+  #              a per-room capture key. Cookieless too, so the token is
+  #              minted here. This is the no-egress path.
+  #   preview  — a staff session on the admin Preview tab, which fills an
+  #              empty room with placeholder tiles so a design can be judged.
+  #
+  # Everyone else gets a 404 so the route never confirms that a room exists.
   class BroadcastController < ::ApplicationController
     requires_plugin SysaruKit::PLUGIN_NAME
 
@@ -39,11 +47,20 @@ module SysaruKit
 
     def show
       @layout = Broadcast::LAYOUTS.include?(params[:layout]) ? params[:layout] : "speaker"
-      @preview = @broadcast.nil?
+      # Capture renders exactly like a live broadcast: real roster, running
+      # ON AIR timer, no placeholders. Preview is the one that fakes an empty
+      # room, and it must not win here, or a switcher would be told to
+      # broadcast people who are not in the room.
+      @preview = @broadcast.nil? && !@capture
       @livekit_url = SysaruKit.livekit_url
-      # LiveKit appends url= and token= for the recorder; a token is minted
-      # here only for the staff preview, which has no egress behind it.
-      @livekit_token = @preview ? SysaruKit::Livekit.egress_token(@room) : nil
+      # LiveKit appends url= and token= for its own recorder. Every other way
+      # in mints the token here, including capture while an egress happens to
+      # be running: a switcher must not lose its feed because somebody
+      # started a server-side stream alongside it.
+      @livekit_token =
+        if @preview || @capture
+          SysaruKit::Livekit.egress_token(@room)
+        end
       @page_config = PageConfig.build(@room, @layout, broadcast: @broadcast)
       @assets_version = defined?(DiscourseVoiceAssets::VERSION) ? DiscourseVoiceAssets::VERSION : nil
 
@@ -77,7 +94,8 @@ module SysaruKit
 
     def authorize_egress!
       @broadcast = Broadcast.live.find_by(room_id: @room.id)
-      return if valid_access_key? || current_user&.staff?
+      @capture = SysaruKit::Capture.valid?(@room.id, params[:c])
+      return if @capture || valid_access_key? || current_user&.staff?
 
       raise Discourse::NotFound
     end
