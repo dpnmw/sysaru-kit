@@ -544,6 +544,27 @@
       render();
     });
 
+    // Browsers refuse to start audio without a user gesture, and the page has
+    // no one to click it. Egress and OBS both run their Chrome with autoplay
+    // allowed, so this only ever bites a plain tab (the admin Preview), where
+    // it used to fail silently: video-less stage, everything moving, no
+    // sound, no clue. startAudio() is LiveKit's unblock, and any click on the
+    // page satisfies the gesture requirement.
+    room.on(LK.RoomEvent.AudioPlaybackStatusChanged, function () {
+      if (room.canPlaybackAudio) {
+        setStatus("");
+        return;
+      }
+      setStatus("Audio blocked. Click the page to start it.");
+      document.addEventListener(
+        "click",
+        function () {
+          room.startAudio().catch(function () {});
+        },
+        { once: true }
+      );
+    });
+
     room.on(LK.RoomEvent.ActiveSpeakersChanged, function (speakers) {
       var active = {};
       speakers.forEach(function (s) {

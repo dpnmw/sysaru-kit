@@ -141,7 +141,11 @@ export default class SkPreview extends Component {
                   class="sk-preview-frame
                     {{if this.isVertical 'sk-preview-frame--vertical'}}"
                 >
-                  <iframe title="Broadcast preview" src={{this.previewUrl}}></iframe>
+                  <iframe
+                    title="Broadcast preview"
+                    src={{this.previewUrl}}
+                    allow="autoplay"
+                  ></iframe>
                 </div>
               </div>
             </div>

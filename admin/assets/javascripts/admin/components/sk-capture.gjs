@@ -280,46 +280,48 @@ export default class SkCapture extends Component {
                       >{{this.connectedLabel room}}</span>
                     </div>
 
-                    {{#each room.keys as |key|}}
-                      <div class="sk-capture__key">
-                        <div class="sk-capture__keyhead">
-                          <strong>{{key.name}}</strong>
-                          {{#if key.expired}}
-                            <span
-                              class="sk-capture__tag sk-capture__tag--dead"
-                            >Expired</span>
-                          {{else if key.expires_at}}
-                            <span class="sk-capture__meta">expires
-                              {{key.expires_at}}</span>
-                          {{/if}}
-                        </div>
-                        {{#unless key.expired}}
-                          <input
-                            class="sk-capture__url"
-                            type="text"
-                            readonly
-                            value={{this.urlFor key}}
-                          />
-                        {{/unless}}
-                        <div class="sk-capture__keyactions">
+                    <div class="sk-capture__keys">
+                      {{#each room.keys as |key|}}
+                        <div class="sk-capture__key">
+                          <div class="sk-capture__keyhead">
+                            <strong>{{key.name}}</strong>
+                            {{#if key.expired}}
+                              <span
+                                class="sk-capture__tag sk-capture__tag--dead"
+                              >Expired</span>
+                            {{else if key.expires_at}}
+                              <span class="sk-capture__meta">expires
+                                {{key.expires_at}}</span>
+                            {{/if}}
+                          </div>
                           {{#unless key.expired}}
-                            <DButton
-                              @action={{fn this.copy key}}
-                              @translatedLabel="Copy"
-                              class="btn-primary btn-small"
+                            <input
+                              class="sk-capture__url"
+                              type="text"
+                              readonly
+                              value={{this.urlFor key}}
                             />
                           {{/unless}}
-                          <DButton
-                            @action={{fn this.revoke room key}}
-                            @translatedLabel="Revoke"
-                            class="btn-danger btn-small"
-                          />
+                          <div class="sk-capture__keyactions">
+                            {{#unless key.expired}}
+                              <DButton
+                                @action={{fn this.copy key}}
+                                @translatedLabel="Copy"
+                                class="btn-primary btn-small"
+                              />
+                            {{/unless}}
+                            <DButton
+                              @action={{fn this.revoke room key}}
+                              @translatedLabel="Revoke"
+                              class="btn-danger btn-small"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    {{else}}
-                      <div class="sk-prow__desc">No capture keys. Add one to
-                        stream this room from your own switcher.</div>
-                    {{/each}}
+                      {{else}}
+                        <div class="sk-prow__desc">No capture keys. Add one to
+                          stream this room from your own switcher.</div>
+                      {{/each}}
+                    </div>
                   </div>
 
                   <div class="sk-prow__control">

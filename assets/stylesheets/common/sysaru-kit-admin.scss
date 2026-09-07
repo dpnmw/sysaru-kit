@@ -636,10 +636,28 @@
 
   &__room {
     align-items: flex-start;
+
+    // The label column holds the key grid, so it takes the space rather
+    // than sharing it evenly with a single small button.
+    .sk-prow__label {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  // Side by side rather than stacked: a key card is short and the row is
+  // full width, so stacking them left the right half of the card empty and
+  // pushed every room further down the page.
+  &__keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.6rem;
   }
 
   &__key {
-    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
     padding: 0.55rem 0.65rem;
     border-radius: 8px;
     background: var(--primary-very-low);
@@ -656,7 +674,8 @@
   &__keyactions {
     display: flex;
     gap: 0.4rem;
-    margin-top: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.4rem;
   }
 
   &__meta {

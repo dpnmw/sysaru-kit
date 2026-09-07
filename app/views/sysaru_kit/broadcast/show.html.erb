@@ -31,7 +31,14 @@
      of what the page decides. */
   [hidden] { display: none !important; }
   /* Egress-safe: nothing the recorder could capture by accident. */
-  html, body { width: 100%; height: 100%; overflow: hidden; cursor: none; user-select: none; scrollbar-width: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; user-select: none; scrollbar-width: none; }
+  <% unless @preview || @capture %>
+  /* Hidden only for LiveKit's own recorder, where a stray pointer could land
+     in the encode. Preview and capture are both opened by a person with a
+     mouse, and a browser source renders no cursor at all, so hiding it there
+     only stopped anyone inspecting the page. */
+  html, body { cursor: none; }
+  <% end %>
   ::-webkit-scrollbar { display: none; }
   :focus { outline: none; }
   img { -webkit-user-drag: none; }
