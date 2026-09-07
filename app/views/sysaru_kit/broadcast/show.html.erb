@@ -187,6 +187,11 @@
   body.sk-waves .sk-hero .sk-wave { display: flex; }
   .sk-wave span { width: 0.9vh; border-radius: 1vh; background: var(--accent); height: 14%; transition: height 0.2s ease; }
   .sk-hero .sk-tile.speaking .sk-wave span { animation: sk-bar 0.9s ease-in-out infinite; }
+  /* With a live meter the bar heights come from the audio itself, so the
+     canned animation has to get out of the way, and the transition drops to
+     roughly a frame so the bars track the voice instead of trailing it. */
+  body.sk-levels .sk-hero .sk-tile.speaking .sk-wave span { animation: none; }
+  body.sk-levels .sk-wave span { transition: height 0.06s linear; }
   .sk-wave span:nth-child(1) { animation-delay: 0s; }
   .sk-wave span:nth-child(2) { animation-delay: 0.12s; }
   .sk-wave span:nth-child(3) { animation-delay: 0.24s; }

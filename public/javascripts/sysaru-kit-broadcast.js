@@ -438,7 +438,139 @@
     return participants[identity];
   }
 
+  // ── Level metering ────────────────────────────────────────────
+  //
+  // The stage used to animate from LiveKit's ActiveSpeakersChanged, which is
+  // the SFU's own detection on its own interval, plus an 800ms hold here to
+  // stop the ring strobing between words. Both are invisible to people in the
+  // room, who never see this page, but the viewer hears the voice and the
+  // audio and the animation are encoded from the SAME page, so the lag went
+  // out on air.
+  //
+  // Reading the audio directly removes both delays: the analyser sees the
+  // waveform we are already playing, so it reacts in a frame. LiveKit's
+  // events stay as the fallback for any track we could not analyse, and for
+  // browsers with no AudioContext.
+  var audioCtx = null;
+  var meters = {}; // identity -> { source, analyser, freq, time }
+  var levelFrame = null;
+
+  // Hysteresis, so a voice trailing off does not chatter the ring on and off
+  // around a single threshold.
+  var SPEAK_ON = 0.05;
+  var SPEAK_OFF = 0.025;
+  // Short enough to track a pause, long enough to ride through the gap
+  // between words. The old value was 800ms and looked like lag.
+  var SPEAK_RELEASE_MS = 260;
+
+  function ensureAudioCtx() {
+    if (audioCtx) return audioCtx;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      audioCtx = new Ctx();
+    } catch (e) {
+      debug("audiocontext failed: " + e.message);
+      return null;
+    }
+    return audioCtx;
+  }
+
+  function meter(identity, stream) {
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      var source = ctx.createMediaStreamSource(stream);
+      var analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      // Some smoothing on the bars; the speaking decision does its own.
+      analyser.smoothingTimeConstant = 0.6;
+      // Deliberately NOT connected to the destination: the <audio> element is
+      // already playing this track, and connecting here would play it twice.
+      source.connect(analyser);
+      meters[identity] = {
+        source: source,
+        analyser: analyser,
+        freq: new Uint8Array(analyser.frequencyBinCount),
+        time: new Uint8Array(analyser.fftSize),
+      };
+      document.body.classList.add("sk-levels");
+      if (!levelFrame) levelFrame = requestAnimationFrame(readLevels);
+      debug("metering " + identity);
+    } catch (e) {
+      debug("meter failed for " + identity + ": " + e.message);
+    }
+  }
+
+  function unmeter(identity) {
+    var m = meters[identity];
+    if (!m) return;
+    try {
+      m.source.disconnect();
+      m.analyser.disconnect();
+    } catch (e) {
+      // Already torn down with the track.
+    }
+    delete meters[identity];
+    if (!Object.keys(meters).length) document.body.classList.remove("sk-levels");
+  }
+
+  function readLevels() {
+    levelFrame = requestAnimationFrame(readLevels);
+
+    var wave = document.querySelector(".sk-hero .sk-wave");
+    var bars = wave ? wave.children : null;
+
+    Object.keys(meters).forEach(function (identity) {
+      var m = meters[identity];
+      var p = participants[identity];
+      if (!p) return;
+
+      m.analyser.getByteTimeDomainData(m.time);
+      var sum = 0;
+      for (var i = 0; i < m.time.length; i++) {
+        var v = (m.time[i] - 128) / 128;
+        sum += v * v;
+      }
+      var rms = Math.sqrt(sum / m.time.length);
+
+      var speaking = p.speaking ? rms > SPEAK_OFF : rms > SPEAK_ON;
+      if (speaking) {
+        clearTimeout(speakerClearTimers[identity]);
+        speakerClearTimers[identity] = null;
+        if (!p.speaking) {
+          p.speaking = true;
+          render();
+        }
+      } else if (p.speaking && !speakerClearTimers[identity]) {
+        speakerClearTimers[identity] = setTimeout(function () {
+          speakerClearTimers[identity] = null;
+          p.speaking = false;
+          render();
+        }, SPEAK_RELEASE_MS);
+      }
+
+      // The bars belong to the hero, so only the hero's track drives them.
+      if (!bars || !bars.length || identity !== heroIdentity) return;
+      m.analyser.getByteFrequencyData(m.freq);
+      // Voice lives low in the spectrum, so spread the bars across the bottom
+      // third of the bins rather than the whole range, where the top half
+      // would sit dead and the wave would look half broken.
+      var span = Math.max(1, Math.floor(m.freq.length / 3 / bars.length));
+      for (var b = 0; b < bars.length; b++) {
+        var total = 0;
+        for (var k = 0; k < span; k++) total += m.freq[b * span + k] || 0;
+        var level = total / span / 255;
+        bars[b].style.height = Math.max(14, Math.min(100, level * 165)) + "%";
+      }
+    });
+  }
+
   function setSpeaking(identity, speaking) {
+    // A metered track is the better authority: it is the audio itself rather
+    // than the SFU's opinion of it, arriving a frame later instead of a
+    // detection interval later.
+    if (meters[identity]) return;
     var p = participants[identity];
     if (!p) return;
     clearTimeout(speakerClearTimers[identity]);
@@ -457,15 +589,20 @@
 
   function attachAudio(identity, track) {
     detachAudio(identity);
+    var stream = new MediaStream([track.mediaStreamTrack]);
     var el = document.createElement("audio");
     el.autoplay = true;
     document.body.appendChild(el);
-    el.srcObject = new MediaStream([track.mediaStreamTrack]);
+    el.srcObject = stream;
     el.play().catch(function () {});
     audioElements[identity] = el;
+    // Same stream, read rather than played, so the stage animates from the
+    // audio instead of from the SFU's speaker events.
+    meter(identity, stream);
   }
 
   function detachAudio(identity) {
+    unmeter(identity);
     var el = audioElements[identity];
     if (el) {
       el.srcObject = null;
@@ -592,12 +729,18 @@
           return;
         }
         room.startAudio().catch(function () {});
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
       }, 2000);
 
       document.addEventListener(
         "click",
         function () {
           room.startAudio().catch(function () {});
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
         },
         { once: true }
       );
