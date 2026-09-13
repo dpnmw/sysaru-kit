@@ -962,7 +962,16 @@
   }
 }
 
-.sk-support__update {
+.sk-support__links-gap {
+  margin-top: 0.75rem;
+}
+
+.sk-support__muted {
+  font-size: 0.85rem;
+  color: var(--primary-medium);
+}
+
+.sk-support__badge {
   display: inline-flex;
   padding: 0.2rem 0.6rem;
   border-radius: 20px;
@@ -970,6 +979,14 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+
+  &--on {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+  }
+
+  &--off {
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+  }
 }
