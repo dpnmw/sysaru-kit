@@ -154,10 +154,16 @@ export default class SkSupport extends Component {
             <p class="sk-pcard__desc">Sysaru Kit is free and open source, and
               bugs in it are fixed at no charge through GitHub. Paid support is
               a one time charge for work on your own forum: self hosted LiveKit
-              setup, custom changes and upgrade help.</p>
+              setup, custom changes and upgrade help. Before opening a ticket,
+              try Safe Mode and check the error log: this plugin's lines start
+              with <code>[sysaru-kit]</code>.</p>
             <div class="sk-support__links">
               <a href="/safe-mode" class="sk-support__link">
                 <span>Check in Safe Mode First</span>
+                <span class="sk-support__arrow">&rarr;</span>
+              </a>
+              <a href="/logs" class="sk-support__link">
+                <span>View Error Logs</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
               <a
