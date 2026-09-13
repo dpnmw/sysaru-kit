@@ -18,3 +18,5 @@ en:
         preview_description: "See how the stream looks before going live"
         capture_title: "Capture"
         capture_description: "Stream from your own switcher instead of paying for egress"
+        support_title: "Support"
+        support_description: "Help, LiveKit setup, documentation and plugin details"

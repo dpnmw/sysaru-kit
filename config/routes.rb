@@ -31,6 +31,7 @@ Discourse::Application.routes.draw do
       get "/sk-streams" => "sysaru_kit/admin#index"
       get "/sk-preview" => "sysaru_kit/admin#index"
       get "/sk-capture" => "sysaru_kit/admin#index"
+      get "/sk-support" => "sysaru_kit/admin#index"
     end
   end
 
@@ -52,5 +53,8 @@ Discourse::Application.routes.draw do
     get "/capture" => "sysaru_kit/admin_capture#index"
     post "/capture/:room_id" => "sysaru_kit/admin_capture#create"
     delete "/capture/:room_id/:id" => "sysaru_kit/admin_capture#destroy"
+
+    # Support tab: installed version against the latest GitHub release.
+    get "/support/status" => "sysaru_kit/admin_support#status"
   end
 end

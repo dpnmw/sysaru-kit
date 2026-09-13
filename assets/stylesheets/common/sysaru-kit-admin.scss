@@ -923,3 +923,53 @@
     min-width: 200px;
   }
 }
+
+// Support tab link rows and the update badge.
+.sk-support__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sk-support__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--primary-very-low);
+  border-radius: 8px;
+  background: var(--primary-very-low);
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: var(--primary-low);
+    background: var(--secondary);
+  }
+}
+
+.sk-support__arrow {
+  color: var(--tertiary);
+  font-size: 1rem;
+  font-weight: 400;
+  transition: transform 0.15s;
+
+  .sk-support__link:hover & {
+    transform: translateX(3px);
+  }
+}
+
+.sk-support__update {
+  display: inline-flex;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+}

@@ -8,5 +8,6 @@ export default {
     this.route("sk-streams");
     this.route("sk-preview");
     this.route("sk-capture");
+    this.route("sk-support");
   },
 };
