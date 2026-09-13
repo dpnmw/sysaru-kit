@@ -156,6 +156,10 @@ export default class SkSupport extends Component {
               a one time charge for work on your own forum: self hosted LiveKit
               setup, custom changes and upgrade help.</p>
             <div class="sk-support__links">
+              <a href="/safe-mode" class="sk-support__link">
+                <span>Check in Safe Mode First</span>
+                <span class="sk-support__arrow">&rarr;</span>
+              </a>
               <a
                 href={{SUPPORT_PORTAL}}
                 target="_blank"
