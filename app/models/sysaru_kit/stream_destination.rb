@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # Per-user, per-room saved RTMP destination. The raw URL (which embeds the
-  # stream key) is stored server side on first use and never serialized back
-  # to any client; the API only ever reports platform presence (saved: true).
-  # Room-level destinations remain the admin streams tab's concern: a
-  # group-permitted host streams to their OWN channel, never the forum's keys.
+  # A saved RTMP destination. The raw URL (which embeds the stream key) is
+  # stored server side and never serialized back to any client. PLATFORMS and
+  # resolve_url are also what the admin Streams tab validates against.
   class StreamDestination < ActiveRecord::Base
     self.table_name = "sk_stream_destinations"
 

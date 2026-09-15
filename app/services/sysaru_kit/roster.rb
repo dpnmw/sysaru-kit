@@ -3,7 +3,7 @@
 module SysaruKit
   # Read-only views of a Voice room's live state, composed from Voice's own
   # service objects (never re-implementing its rules) so upstream churn is
-  # absorbed here by a server deploy instead of a page or app release.
+  # absorbed here by a server deploy instead of a page release.
   class Roster
     class << self
       def participant_ids(room)
@@ -16,28 +16,10 @@ module SysaruKit
         participant_ids(room).size
       end
 
-      def present?(room, user)
-        participant_ids(room).include?(user.id)
-      end
-
       def recording?(room)
         ::Voice::ParticipantTracker.recording(room.id).present?
       rescue StandardError
         false
-      end
-
-      # Roster exactly as Voice publishes it on MessageBus: BasicUser plus the
-      # tracker metadata (role, is_muted, hand_raised_at, idle_state, ...).
-      def full(room, guardian)
-        all_metadata = ::Voice::ParticipantTracker.get_all_metadata(room.id)
-        ::Voice::ParticipantTracker
-          .list(room.id)
-          .map do |user|
-            BasicUserSerializer
-              .new(user, scope: guardian, root: false)
-              .as_json
-              .merge(all_metadata[user.id] || {})
-          end
       end
 
       # What the broadcast page needs and nothing more: identity (the LiveKit

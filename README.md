@@ -5,8 +5,7 @@ LiveKit audio broadcasting for Discourse Voice.
 Sysaru Kit is an addon for the [Discourse Voice](https://github.com/discourse/discourse/tree/main/plugins/voice)
 plugin that ships with Discourse core. Pick a Voice room, add RTMP destinations,
 go live: LiveKit egress renders a branded broadcast page and streams it to every
-destination at once. It also exposes the consolidated room gateway the Sysaru
-app uses (snapshot, heartbeat, Go Live).
+destination at once.
 
 It is the successor of sysaru-mic, which did the same job on top of resenha.
 Resenha became Discourse Voice; sysaru-mic became sysaru-kit. Nothing here
@@ -27,12 +26,6 @@ are `sysaru_kit_*`, routes live under `/sysaru-kit`, CSS classes are `sk-`.
 - **Admin**: Overview (with a LiveKit connection check), Broadcast (dynamic
   features), Design (look and branding), Streams (destinations, per-room
   broadcast quality, history) and Preview under Admin, Plugins, Sysaru Kit.
-- **Group-gated Go Live**: members of the allowed groups can broadcast a room
-  they are in to their own channels, from the app.
-- **App gateway**: `config`, `snapshot` and `beat` endpoints compose Voice's own
-  service objects so the app makes one request where it used to make five.
-- **App-first option**: hide Voice's rooms from the web sidebar while the plugin
-  stays fully enabled for the native app.
 - **Self-healing state**: a webhook hook plus a reconcile job mean a crashed
   egress never leaves a room reading ON AIR.
 
@@ -87,14 +80,8 @@ else gets a 404.
 
 | Purpose | Route | Auth |
 |---|---|---|
-| Capability probe | `GET /sysaru-kit/config` | none |
 | Broadcast page and feeds | `GET /sysaru-kit/broadcast/:slug[/participants|/chat]` | stream key or staff |
-| User Go Live | `GET/POST/DELETE /sysaru-kit/rooms/:id/stream` | user |
-| App snapshot | `GET /sysaru-kit/rooms/:id/snapshot` | user |
-| App heartbeat | `POST /sysaru-kit/rooms/:id/beat` | user, `participant_session_id` |
 | Admin | `/admin/plugins/sysaru-kit/{configs,pin-upload,streams}` | admin |
-
-See `docs/app-gateway.md` for payload shapes.
 
 ## Relationship to Discourse Voice
 

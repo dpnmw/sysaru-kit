@@ -13,12 +13,6 @@ plugins:
   sysaru_kit_egress_url:
     default: ""
 
-  sysaru_kit_go_live_allowed_groups:
-    type: group_list
-    list_type: compact
-    default: "3"
-    allow_any: false
-    refresh: true
   sysaru_kit_max_concurrent_streams:
     default: 1
     min: 1

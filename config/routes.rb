@@ -1,22 +1,10 @@
 # frozen_string_literal: true
 
 SysaruKit::Engine.routes.draw do
-  # Anonymous-safe capability probe for the app ("404 = not installed").
-  get "config" => "room_gateway#config"
-
   # Broadcast page + feeds, gated by the per-stream key or a staff session.
   get "broadcast/:slug" => "broadcast#show"
   get "broadcast/:slug/participants" => "broadcast#participants"
   get "broadcast/:slug/chat" => "broadcast#chat"
-
-  # Group-gated Go Live (user facing; the admin streams tab is separate).
-  get "rooms/:room_id/stream" => "user_streams#show"
-  post "rooms/:room_id/stream" => "user_streams#create"
-  delete "rooms/:room_id/stream" => "user_streams#destroy"
-
-  # App gateway: consolidated Voice + stream reads (see RoomGatewayController).
-  get "rooms/:room_id/snapshot" => "room_gateway#snapshot"
-  post "rooms/:room_id/beat" => "room_gateway#beat"
 end
 
 Discourse::Application.routes.draw do

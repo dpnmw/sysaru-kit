@@ -51,8 +51,6 @@ after_initialize do
   require_relative "app/controllers/sysaru_kit/admin_analytics_controller"
   require_relative "app/controllers/sysaru_kit/broadcast_controller"
   require_relative "app/controllers/sysaru_kit/streams_controller"
-  require_relative "app/controllers/sysaru_kit/user_streams_controller"
-  require_relative "app/controllers/sysaru_kit/room_gateway_controller"
   require_relative "app/jobs/scheduled/sysaru_kit_reconcile_broadcasts"
 
   Discourse::Application.routes.append { mount ::SysaruKit::Engine, at: "/sysaru-kit" }
