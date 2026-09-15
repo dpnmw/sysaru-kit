@@ -207,7 +207,7 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "repo"}}</span>Plugin Repository</h3>
+              >{{iconHtml "github"}}</span>Plugin Repository</h3>
             <div class="sk-support__links">
               <a
                 href={{REPO}}
