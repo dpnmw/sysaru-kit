@@ -386,7 +386,7 @@ export default class SkStreams extends Component {
                     <p class="sk-pcard__desc">Started
                       {{this.formatDate room.started_at}}
                       {{#if room.started_by}}by @{{room.started_by}}{{/if}}</p>
-                    <div class="sk-licensed__actions">
+                    <div class="sk-links__actions">
                       {{#each this.layouts as |l|}}
                         <button
                           type="button"

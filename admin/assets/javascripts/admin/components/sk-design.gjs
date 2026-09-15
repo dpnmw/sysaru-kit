@@ -220,7 +220,7 @@ export default class SkDesign extends Component {
             </div>
           </div>
 
-          <div class="sk-licensed__actions">
+          <div class="sk-links__actions">
             <button
               type="button"
               class="btn btn-primary"

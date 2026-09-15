@@ -184,7 +184,7 @@ export default class SkOverview extends Component {
               <p class="sk-pcard__desc">One round trip to the LiveKit
                 RoomService and one to the Egress service. If Go Live does
                 nothing, start here.</p>
-              <div class="sk-licensed__actions">
+              <div class="sk-links__actions">
                 <button
                   type="button"
                   class="btn btn-default"
