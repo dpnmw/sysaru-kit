@@ -210,8 +210,7 @@ export default class SkOverview extends Component {
               more RTMP destinations, and go live. LiveKit egress renders your
               branded broadcast page, configured in the Broadcast Design tab,
               and pushes it to every destination. Vertical layout is available
-              for portrait platforms. Members of the allowed groups can also go
-              live from the Sysaru app to their own channels.</p>
+              for portrait platforms.</p>
           </div>
         </div>
       </:content>

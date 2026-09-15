@@ -35,7 +35,7 @@ const CTA_FIELDS = [
   {
     key: "cta_text",
     title: "CTA Text",
-    desc: "The line itself, e.g. \"Listen live on sysaru.app\". The stage is captured as video, so it is shown as text and cannot be clicked",
+    desc: "The line itself, e.g. \"Listen live on our forum\". The stage is captured as video, so it is shown as text and cannot be clicked",
   },
 ];
 
