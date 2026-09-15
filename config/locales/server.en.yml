@@ -1,10 +1,10 @@
 en:
   site_settings:
-    sysaru_kit_enabled: "Enable Sysaru Kit: LiveKit audio broadcasting for Discourse Voice rooms"
-    sysaru_kit_egress_url: "LiveKit egress API URL, for the unusual case where it is not the same host as Discourse Voice's LiveKit URL. Blank derives it from that URL (wss becomes https)"
-    sysaru_kit_max_concurrent_streams: "Maximum simultaneous broadcasts across all rooms. Each composite stream needs about 2 dedicated CPU cores on the egress server, so leave at 1 on a 2-core box"
-    sysaru_kit_max_destinations: "Maximum RTMP destinations a single broadcast fans out to"
-    sysaru_kit_lost_egress_grace_minutes: "Minutes a broadcast may be missing from LiveKit's egress list before it is marked lost and cleared"
+    sysaru_kit_enabled: "Enable Sysaru Kit: broadcasting for Discourse Voice rooms"
+    sysaru_kit_egress_url: "LiveKit egress API URL. Blank derives it from Discourse Voice's LiveKit URL (wss becomes https)"
+    sysaru_kit_max_concurrent_streams: "Maximum simultaneous broadcasts. Each needs about 2 egress CPU cores, so leave at 1 on a 2 core box"
+    sysaru_kit_max_destinations: "Maximum RTMP destinations one broadcast fans out to"
+    sysaru_kit_lost_egress_grace_minutes: "Minutes a broadcast may be missing from LiveKit's egress list before it is cleared"
   sysaru_kit:
     stream:
       already_live: "This room is already streaming."
