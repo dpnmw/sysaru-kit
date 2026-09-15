@@ -131,8 +131,8 @@ export default class SkSupport extends Component {
     return this.repoId ? `${UPDATE_PAGE}/${this.repoId}` : UPDATE_PAGE;
   }
 
-  get readmeUrl() {
-    return `${REPO}#readme`;
+  get commitsUrl() {
+    return `${REPO}/commits`;
   }
 
   get releasesUrl() {
@@ -219,12 +219,12 @@ export default class SkSupport extends Component {
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
               <a
-                href={{this.readmeUrl}}
+                href={{this.commitsUrl}}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="sk-support__link"
               >
-                <span>Read the README</span>
+                <span>View Commit History</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
             </div>
