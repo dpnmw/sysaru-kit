@@ -990,3 +990,349 @@
     color: #b45309;
   }
 }
+
+// ── Analytics tab ──
+// Mirrors the Sysaru App and Sysaru Vox analytics tabs under the sk-an-
+// prefix. Secondary text stays on the medium muted tone throughout.
+
+.sk-an-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sk-an-range {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.sk-an-range__btn {
+  appearance: none;
+  border: 1px solid var(--primary-very-low);
+  background: var(--sk-card-bg);
+  color: var(--primary-high);
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--tertiary);
+    border-color: var(--tertiary);
+    color: var(--secondary);
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.sk-an-note {
+  font-size: 0.78rem;
+  color: var(--primary-medium);
+}
+
+.sk-an-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sk-an-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid var(--primary-very-low);
+  border-radius: 10px;
+  padding: 0.85rem;
+  min-width: 0;
+}
+
+.sk-an-tile__label {
+  font-size: 0.75rem;
+  color: var(--primary-medium);
+}
+
+.sk-an-tile__value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.sk-an-tile__detail {
+  font-size: 0.75rem;
+  color: var(--primary-medium);
+}
+
+.sk-an-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sk-an-two--spaced {
+  margin-top: 1rem;
+}
+
+.sk-an-sub {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.sk-an-subdesc {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--primary-medium);
+  margin-bottom: 0.5rem;
+}
+
+.sk-an-empty {
+  margin: 0.5rem 0;
+  font-size: 0.8rem;
+  color: var(--primary-medium);
+}
+
+.sk-an-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  text {
+    fill: var(--primary-medium);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sk-an-grid {
+  stroke: var(--primary-very-low);
+  stroke-width: 1;
+}
+
+.sk-an-line {
+  fill: none;
+  stroke: #06b6d4;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sk-an-area {
+  fill: rgba(6, 182, 212, 0.12);
+}
+
+.sk-an-dot {
+  fill: #06b6d4;
+}
+
+.sk-an-bar {
+  fill: color-mix(in srgb, #06b6d4 45%, var(--secondary));
+}
+
+.sk-an-bar--accent {
+  fill: #0891b2;
+}
+
+.sk-an-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--primary-very-low);
+  font-size: 0.82rem;
+  color: var(--primary-high);
+
+  span:last-child {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+    text-align: right;
+  }
+}
+
+.sk-an-ring {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  svg {
+    flex: 0 0 88px;
+    width: 88px;
+    height: 88px;
+  }
+}
+
+.sk-an-ring__track {
+  fill: none;
+  stroke: var(--primary-very-low);
+  stroke-width: 10;
+}
+
+.sk-an-ring__fill {
+  fill: none;
+  stroke: #06b6d4;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.sk-an-ring__value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.sk-an-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.5rem;
+}
+
+// Label, bar, count, hours. Rows without an hours column drop the last track.
+.sk-an-hrow {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem 3.5rem;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--primary-high);
+}
+
+.sk-an-hrow--short {
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+}
+
+.sk-an-hrow--wide {
+  grid-template-columns: 10rem 1fr 2.5rem;
+}
+
+.sk-an-hrow__track {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--primary-very-low);
+  overflow: hidden;
+}
+
+.sk-an-hrow__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.sk-an-hrow__fill--dest {
+  background: #3b82f6;
+}
+
+.sk-an-hrow__fill--layout {
+  background: #06b6d4;
+}
+
+.sk-an-hrow__fill--rooms {
+  background: #f59e0b;
+}
+
+.sk-an-hrow__fill--reason {
+  background: #3b82f6;
+}
+
+.sk-an-hrow__n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-an-hrow__n--hours {
+  color: var(--primary-medium);
+}
+
+.sk-an-error {
+  margin-top: 1rem;
+}
+
+.sk-an-error__text {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--primary-very-low);
+  color: var(--primary-high);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// Rooms table. Scrolls sideways inside its own box on a narrow screen rather
+// than pushing the page wider.
+.sk-an-table-wrap {
+  overflow-x: auto;
+}
+
+.sk-an-table {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: right;
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--primary-very-low);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-high);
+  }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary-medium);
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+    width: 45%;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sk-an-hrow__track {
+    margin-top: 0.35rem;
+    height: 6px;
+  }
+
+  .sk-status-pill {
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+}
+
+.sk-an-table__name {
+  display: block;
+  font-weight: 600;
+  color: var(--primary);
+
+  &.is-unnamed {
+    font-weight: 400;
+    font-style: italic;
+    color: var(--primary-medium);
+  }
+}

@@ -6,6 +6,8 @@ en:
         tagline: "LiveKit audio broadcasting for Discourse Voice"
         overview_title: "Overview"
         overview_description: "Branded live broadcasts for Discourse Voice rooms"
+        analytics_title: "Analytics"
+        analytics_description: "How rooms go live from this forum, as totals only"
         broadcast_title: "Broadcast"
         broadcast_description: "Dynamic features shown on the broadcast page"
         broadcast_saved: "Broadcast features saved"

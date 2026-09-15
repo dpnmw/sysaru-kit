@@ -15,6 +15,10 @@ export default {
           route: "adminPlugins.show.sk-overview",
         },
         {
+          label: "sysaru_kit.admin.analytics_title",
+          route: "adminPlugins.show.sk-analytics",
+        },
+        {
           label: "sysaru_kit.admin.broadcast_title",
           route: "adminPlugins.show.sk-broadcast",
         },

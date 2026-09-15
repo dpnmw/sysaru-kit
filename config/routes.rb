@@ -26,6 +26,7 @@ Discourse::Application.routes.draw do
     # of 404ing; the route map then takes over client side.
     scope format: false do
       get "/sk-overview" => "sysaru_kit/admin#index"
+      get "/sk-analytics" => "sysaru_kit/admin#index"
       get "/sk-broadcast" => "sysaru_kit/admin#index"
       get "/sk-design" => "sysaru_kit/admin#index"
       get "/sk-streams" => "sysaru_kit/admin#index"
@@ -39,6 +40,10 @@ Discourse::Application.routes.draw do
     get "/configs/:config_type" => "sysaru_kit/admin_configs#show"
     put "/configs/:config_type" => "sysaru_kit/admin_configs#bulk_update"
     post "/pin-upload" => "sysaru_kit/admin_uploads#pin"
+
+    # Analytics tab: aggregate broadcast figures for a 7, 30 or 90 day range.
+    get "/analytics" => "sysaru_kit/admin_analytics#show"
+
     get "/streams" => "sysaru_kit/streams#index"
     post "/streams/probe" => "sysaru_kit/streams#probe"
     post "/streams/:room_id/start" => "sysaru_kit/streams#start"
