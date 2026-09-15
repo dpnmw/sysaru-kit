@@ -47,7 +47,7 @@ Discourse::Application.routes.draw do
     post "/capture/:room_id" => "sysaru_kit/admin_capture#create"
     delete "/capture/:room_id/:id" => "sysaru_kit/admin_capture#destroy"
 
-    # Support tab: installed version against the latest GitHub release.
+    # Support tab: the installed version.
     get "/support/status" => "sysaru_kit/admin_support#status"
   end
 end

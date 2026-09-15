@@ -20,7 +20,7 @@ const PLATFORMS = [
   { key: "custom", label: "Custom RTMP", hint: "Full rtmp:// or rtmps:// URL including the key", keyed: false },
 ];
 
-// Broadcast quality belongs to the stream it encodes: a 1080p YouTube feed
+// Broadcast quality belongs to the stream it encodes: a 1080p landscape feed
 // and a portrait feed should not share one global setting. Defaults come
 // from the server; switching layout carries the standard dimensions along.
 const ENCODE_FIELDS = [

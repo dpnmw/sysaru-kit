@@ -12,9 +12,9 @@ const PAID_SUPPORT_URL =
   "https://portal.dpnmediaworks.com/products/plugin/sysaru-plugin-support";
 const SUPPORT_TICKET_URL = "https://portal.dpnmediaworks.com/account/tickets";
 
-// Docker Manager's endpoints, the same ones its Update page reads. Absent
-// (a non Docker install, or the plugin removed) they 404 and the card falls
-// back to a plain link.
+// Admin endpoints for the installed repo list and its latest remote commit.
+// When they are not available they 404 and the card falls back to a plain
+// link.
 const DOCKER_REPOS = "/admin/docker/repos";
 const DOCKER_LATEST = "/admin/docker/latest";
 const UPDATE_PAGE = "/admin/update";
@@ -59,9 +59,8 @@ export default class SkSupport extends Component {
     }
   }
 
-  // Mirrors Docker Manager's Update page: list repos, find ours, ask for its
-  // latest remote commit, compare. Every field is guarded because the shape
-  // is Docker Manager's to change.
+  // List the repos, find ours, ask for its latest remote commit, compare.
+  // Every field is guarded because the response shape is not ours.
   async checkForUpdates() {
     try {
       const data = await ajax(`${DOCKER_REPOS}.json`);

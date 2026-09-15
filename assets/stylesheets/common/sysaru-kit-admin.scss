@@ -1,5 +1,5 @@
 // Sysaru Kit admin tabs. Trimmed to the selectors the sk-* components
-// actually render; sysaru-mic carried 2,000 lines of unused styles.
+// actually render.
 
 :root {
   --sk-card-bg: light-dark(#ffffff, #1a1a1a);
@@ -684,8 +684,8 @@
   }
 
   // Whether a switcher is actually attached. Unknown is its own state, not a
-  // dressed-up zero: LiveKit being unreachable is a different problem from
-  // nobody having opened the URL.
+  // dressed-up zero: not being able to ask is a different problem from nobody
+  // having opened the URL.
   &__conn {
     margin-left: 0.5rem;
     font-size: 0.72rem;
@@ -811,8 +811,8 @@
   font-size: 0.78rem;
 }
 
-// Global form controls inside the kit pages (vox pattern): one rule set
-// instead of a class on every input.
+// Global form controls inside the kit pages: one rule set instead of a class
+// on every input.
 .sk-page {
   input[type="text"],
   input[type="password"],
@@ -992,8 +992,8 @@
 }
 
 // ── Analytics tab ──
-// Mirrors the Sysaru App and Sysaru Vox analytics tabs under the sk-an-
-// prefix. Secondary text stays on the medium muted tone throughout.
+// Analytics styles under the sk-an- prefix. Secondary text stays on the
+// medium muted tone throughout.
 
 .sk-an-toolbar {
   display: flex;

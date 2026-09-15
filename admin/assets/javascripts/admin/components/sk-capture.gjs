@@ -12,14 +12,11 @@ import SkPageLayout from "./sk-page-layout";
 
 const BASE = "/admin/plugins/sysaru-kit/capture";
 
-// Capture tab: stream a room from a local switcher instead of paying for
-// LiveKit egress.
+// Capture tab: stream a room from a local switcher instead of an egress.
 //
-// The broadcast page has always been an ordinary LiveKit viewer, subscribe
-// only and hidden. Egress does not make it render; it renders on its own, and
-// egress only adds a server-side Chrome and an encoder LiveKit bills as
-// transcode minutes on top of the connection. Hand the same page to OBS and
-// the operator's machine does that work, to any RTMP they like.
+// The broadcast page is a subscribe-only, hidden viewer that renders on its
+// own, so handing the same page to a switcher lets the operator's machine do
+// the encoding.
 export default class SkCapture extends Component {
   @service dialog;
   @service toasts;

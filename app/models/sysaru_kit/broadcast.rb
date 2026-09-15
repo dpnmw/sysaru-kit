@@ -16,7 +16,7 @@ module SysaruKit
     validates :layout, inclusion: { in: LAYOUTS }
     validates :end_reason, inclusion: { in: END_REASONS }, allow_nil: true
 
-    # Every start/stop path (app Go Live, admin, webhook, reconcile) funnels
+    # Every start/stop path (Go Live, admin, webhook, reconcile) funnels
     # through these columns, so the model is the one place stream-state
     # changes are announced from: in-room clients get a live "stream" event
     # and the directory re-serializes the room (which carries `streaming`).

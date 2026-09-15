@@ -1,8 +1,8 @@
 // Intentionally empty.
 //
 // This held one rule, which hid Discourse Voice's rooms section from the web
-// sidebar for app-first forums. Kit is built on Voice and needs it visible, so
-// the setting behind it and the initializer that set the class are gone.
+// sidebar. Kit is built on Voice and needs it visible, so the setting behind
+// it and the initializer that set the class are gone.
 //
 // Kept and still registered so the next piece of web-side styling has a home
 // rather than needing a new asset registration in plugin.rb.

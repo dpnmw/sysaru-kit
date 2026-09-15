@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # The one place a broadcast starts, stops or ends. sysaru-mic duplicated
-  # this across three controllers; here the admin tab, the group-gated user
-  # endpoint, the webhook and the reconcile job all call the same methods.
+  # The one place a broadcast starts, stops or ends: the admin tab, the
+  # group-gated user endpoint, the webhook and the reconcile job all call the
+  # same methods.
   class BroadcastManager
     class Error < StandardError
       attr_reader :status
@@ -14,7 +14,7 @@ module SysaruKit
       end
     end
 
-    # Egress statuses LiveKit reports once an egress is over.
+    # Statuses that mean the egress is over.
     FINAL_STATUSES = {
       "EGRESS_COMPLETE" => "completed",
       "EGRESS_FAILED" => "failed",
@@ -60,8 +60,8 @@ module SysaruKit
         layout = Broadcast::LAYOUTS.include?(layout.to_s) ? layout.to_s : "speaker"
         access_key = SecureRandom.urlsafe_base64(24)
 
-        # The row exists before the egress starts so the broadcast page,
-        # which LiveKit fetches immediately, already finds a matching key.
+        # The row exists before the egress starts so the broadcast page
+        # already finds a matching key on its first fetch.
         broadcast =
           Broadcast.create!(
             room_id: room.id,

@@ -16,8 +16,7 @@ module SysaruKit
 
     class << self
       # Starts a RoomComposite egress whose template is Kit's broadcast page.
-      # LiveKit appends its own url/token/layout params after ours, so the
-      # base URL carries only the per-stream access key.
+      # The base URL carries only the per-stream access key.
       def start_stream(room, rtmp_urls, layout, access_key, encode: nil)
         template_url = SysaruKit.broadcast_url(room)
         template_url += "?k=#{CGI.escape(access_key)}" if access_key.present?

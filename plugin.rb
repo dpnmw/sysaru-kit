@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # name: sysaru-kit
-# about: LiveKit audio broadcasting via Discourse Voice. Sysaru.app integration.
+# about: Broadcast Discourse Voice rooms live to RTMP destinations.
 # version: 1.0.0
 # authors: DPN Media Works
 # url: https://github.com/dpnmw/sysaru-kit
@@ -55,8 +55,8 @@ after_initialize do
 
   Discourse::Application.routes.append { mount ::SysaruKit::Engine, at: "/sysaru-kit" }
 
-  # One webhook URL on the LiveKit server serves both plugins: Voice
-  # verifies and dispatches, Kit sees egress_ended afterwards.
+  # Voice verifies and dispatches the webhook; Kit sees egress_ended
+  # afterwards.
   ::Voice::LivekitWebhooksController.prepend(SysaruKit::WebhookExtension)
 
   # Belt and braces alongside the UploadReference pin: a design image is

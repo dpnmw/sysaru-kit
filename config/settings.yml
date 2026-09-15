@@ -4,12 +4,10 @@ plugins:
     type: bool
     client: true
 
-  # There is no LiveKit connection here on purpose: the URL, key and secret
-  # are Discourse Voice's, and the egress must join the rooms Voice created
-  # on the cluster it created them on. This one exists only because Voice has
-  # no equivalent, and is needed solely when the egress API is reached
-  # through a different host than the WebSocket the browsers use. Blank
-  # derives it from Voice's LiveKit URL, which is almost always right.
+  # There is no connection setting here on purpose: the URL, key and secret
+  # are Discourse Voice's, and the egress must join the rooms Voice created.
+  # This one exists only because Voice has no equivalent. Blank derives it
+  # from Voice's own URL, which is almost always right.
   sysaru_kit_egress_url:
     default: ""
 
@@ -23,9 +21,8 @@ plugins:
     max: 10
 
   # How long the reconcile job waits before declaring a broadcast lost when
-  # LiveKit no longer lists its egress. Short enough that a crashed egress
-  # box clears the ON AIR state within minutes, long enough to ride out an
-  # egress restart.
+  # its egress is no longer listed. Short enough to clear a stale ON AIR
+  # state within minutes, long enough to ride out a restart.
   sysaru_kit_lost_egress_grace_minutes:
     default: 3
     min: 1

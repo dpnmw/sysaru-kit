@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 # Sysaru Kit owns four tables, all prefixed sk_. The prefix is the collision
-# guard: Discourse Voice owns voice_*, sysaru-vox owns sysaru_vox_*, and the
-# retired sysaru-mic owned sm_*. Nothing here references any of those by
-# foreign key; room_id is a plain integer pointing at voice_rooms so a room
-# deleted on the Voice side never blocks a Kit migration or vice versa.
+# guard against Discourse Voice's own voice_* tables. Nothing here references
+# them by foreign key; room_id is a plain integer pointing at voice_rooms so a
+# room deleted on the Voice side never blocks a Kit migration or vice versa.
 class CreateSkTables < ActiveRecord::Migration[7.2]
   def change
     create_table :sk_configs do |t|
@@ -20,17 +19,16 @@ class CreateSkTables < ActiveRecord::Migration[7.2]
       t.string :egress_id
       t.string :layout, null: false, default: "speaker"
       t.text :rtmp_urls_json
-      # Per-stream secret that gates the anonymous broadcast page. Egress
-      # Chrome cannot send auth headers or cookies, so the recorder is let in
-      # via a query-string token baked into custom_base_url (LiveKit's
-      # documented pattern); every other visitor without the key gets a 404.
+      # Per-stream secret that gates the anonymous broadcast page: a
+      # cookieless browser is let in by a query-string token, and every other
+      # visitor without the key gets a 404.
       t.string :access_key
       t.integer :started_by_id
       t.datetime :started_at
       t.datetime :stopped_at
-      # Why the egress ended, as reported by the LiveKit webhook or the
-      # reconcile job: nil while live, then "stopped", "failed", "aborted",
-      # "limit_reached", "lost" (egress vanished server side).
+      # Why the egress ended, as recorded by the webhook or the reconcile
+      # job: nil while live, then "stopped", "failed", "aborted",
+      # "limit_reached", "lost".
       t.string :end_reason
       t.text :error
       t.timestamps

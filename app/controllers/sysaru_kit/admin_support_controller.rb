@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # Backs the Support tab with the installed version. Update checks come from
-  # Docker Manager in the browser, the same source as core's Update page.
+  # Backs the Support tab with the installed version.
   class AdminSupportController < ::Admin::AdminController
     requires_plugin SysaruKit::PLUGIN_NAME
 

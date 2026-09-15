@@ -8,9 +8,9 @@ module ::SysaruKit
     SiteSetting.sysaru_kit_enabled
   end
 
-  # Discourse Voice is the core plugin (plugins/voice in discourse/discourse,
-  # the renamed successor of resenha). Kit is an addon: without Voice there
-  # are no rooms to broadcast, so every entry point checks this first.
+  # Discourse Voice is the core plugin (plugins/voice in discourse/discourse).
+  # Kit is an addon: without Voice there are no rooms to broadcast, so every
+  # entry point checks this first.
   def self.voice?
     defined?(::Voice) && SiteSetting.respond_to?(:voice_enabled)
   end
@@ -48,8 +48,7 @@ module ::SysaruKit
     voice? ? SiteSetting.voice_livekit_api_secret : ""
   end
 
-  # The Twirp services listen over HTTP(S) on the same host that serves the
-  # SFU's WebSocket signaling unless an explicit egress URL is set.
+  # Derived from the signaling URL unless an explicit egress URL is set.
   def self.egress_api_url
     return SiteSetting.sysaru_kit_egress_url if SiteSetting.sysaru_kit_egress_url.present?
 

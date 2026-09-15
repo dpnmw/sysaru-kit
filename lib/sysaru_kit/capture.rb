@@ -2,14 +2,10 @@
 
 module SysaruKit
   # Capture keys: a way to open the broadcast page in a cookieless browser, so
-  # a local switcher (OBS and friends) can be the encoder instead of LiveKit
-  # egress.
+  # a local switcher can be the encoder instead of an egress.
   #
-  # The page has always been a plain LiveKit viewer, subscribe-only and
-  # hidden, so rendering it costs a participant connection and nothing else.
-  # Egress is billed separately as transcode minutes on top, which is the cost
-  # this avoids: the conversation stays on the free tier and the operator's
-  # own machine encodes, to whatever RTMP they like.
+  # The page is a subscribe-only, hidden viewer either way, so opening it
+  # costs a participant connection and nothing else.
   #
   # Deliberately NOT the per-stream access key. That one is minted inside
   # BroadcastManager when an egress starts and dies with it, so it cannot
@@ -83,12 +79,11 @@ module SysaruKit
         "#{SysaruKit.broadcast_url(room)}?#{params.map { |k, v| "#{k}=#{CGI.escape(v.to_s)}" }.join("&")}"
       end
 
-      # Which capture browsers are actually attached, asked of LiveKit rather
-      # than tracked here: the page is a normal participant, so the SFU
-      # already knows. Capture and egress share the sk-egress-* identity
-      # prefix, so a live Broadcast row is what tells them apart.
+      # Which capture browsers are actually attached, asked of the room
+      # rather than tracked here. Capture and egress share the sk-egress-*
+      # identity prefix, so a live Broadcast row is what tells them apart.
       #
-      # Returns nil, not [], when LiveKit cannot be reached, so the tab can
+      # Returns nil, not [], when the room cannot be asked, so the tab can
       # say "unknown" instead of "nobody is connected".
       def connected(room)
         return nil unless SysaruKit.livekit_configured?
@@ -123,7 +118,7 @@ module SysaruKit
 
       # The first cut stored a bare string under this key. Nothing shipped on
       # it, but an install that tried it keeps working instead of losing a URL
-      # somebody already pasted into OBS.
+      # somebody already pasted into a switcher.
       def migrate_legacy(room_id, raw)
         return [] if raw.blank? || !raw.is_a?(String)
 

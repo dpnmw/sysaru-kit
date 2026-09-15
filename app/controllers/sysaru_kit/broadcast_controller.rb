@@ -1,15 +1,11 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # The broadcast page and its two data feeds. Three ways in, because three
-  # different things load it:
+  # The broadcast page and its two data feeds. Three ways in:
   #
-  #   egress   — LiveKit's recorder (headless Chrome, cookieless, cannot send
-  #              auth headers), by the per-stream key in the template URL.
-  #              LiveKit appends its own url= and token=.
-  #   capture  — an external switcher's browser source (OBS and friends), by
-  #              a per-room capture key. Cookieless too, so the token is
-  #              minted here. This is the no-egress path.
+  #   egress   — by the per-stream key in the URL; the token arrives as a
+  #              query param.
+  #   capture  — by a per-room capture key; the token is minted here.
   #   preview  — a staff session on the admin Preview tab, which fills an
   #              empty room with placeholder tiles so a design can be judged.
   #
@@ -31,10 +27,10 @@ module SysaruKit
 
     layout false
 
-    # Google Fonts, the Voice-vendored LiveKit ESM bundle, avatars on the
-    # CDN and a WebSocket to the SFU all fall outside the site policy. Set
-    # here, on this response only: core's CSP middleware backs off when the
-    # header is already present.
+    # This page loads fonts, scripts, avatars and a socket from origins the
+    # site policy does not allow, so it sets its own header on this response
+    # only: core's CSP middleware backs off when the header is already
+    # present.
     BROADCAST_CSP =
       "default-src 'self' https: data: blob:; " \
         "img-src * data: blob:; " \
@@ -53,18 +49,16 @@ module SysaruKit
       # broadcast people who are not in the room.
       @preview = @broadcast.nil? && !@capture
       @livekit_url = SysaruKit.livekit_url
-      # LiveKit appends url= and token= for its own recorder. Every other way
-      # in mints the token here, including capture while an egress happens to
-      # be running: a switcher must not lose its feed because somebody
-      # started a server-side stream alongside it.
+      # The egress path reads url= and token= off the query string. Every
+      # other way in mints the token here, including capture while an egress
+      # happens to be running: a switcher must not lose its feed because
+      # somebody started a server-side stream alongside it.
       @livekit_token =
         if @preview || @capture
           SysaruKit::Livekit.egress_token(@room)
         end
-      # Scene params are read for capture and preview only. Egress builds its
-      # own URL and carries none, so its render is unchanged either way; not
-      # reading them there keeps the recorder's frame provably identical to
-      # what the Streams tab configured.
+      # Scene params are read for capture and preview only, which keeps the
+      # egress render provably identical to what the Streams tab configured.
       overrides =
         if @capture || @preview
           SysaruKit::Scenes.overrides_from(params)

@@ -1,8 +1,8 @@
 /* Sysaru Kit: dynamic broadcast scene for Discourse Voice rooms.
-   Loaded by LiveKit Egress headless Chrome (or a staff preview tab).
-   Connects as a hidden subscriber-only participant and renders the stage
-   that becomes the video. Audio is attached per subscribed track because a
-   room composite egress records what this page plays. */
+   Loaded by the encoder's browser, or by a staff preview tab. Connects as a
+   hidden subscriber-only participant and renders the stage that becomes the
+   video. Audio is attached per subscribed track, so what is captured is
+   what this page plays. */
 (function () {
   "use strict";
 
@@ -16,8 +16,8 @@
   var FEATURES = CFG.features || {};
   var PREVIEW = !!boot.preview;
 
-  // LiveKit appends url= and token= to the egress template URL; the staff
-  // preview gets a server-minted token instead.
+  // The egress path arrives with url= and token= in the query string; the
+  // staff preview gets a server-minted token instead.
   var qs = new URLSearchParams(window.location.search);
   var LIVEKIT_URL = qs.get("url") || boot.livekit_url || "";
   var LIVEKIT_TOKEN = qs.get("token") || boot.livekit_token || "";
@@ -440,17 +440,16 @@
 
   // ── Level metering ────────────────────────────────────────────
   //
-  // The stage used to animate from LiveKit's ActiveSpeakersChanged, which is
-  // the SFU's own detection on its own interval, plus an 800ms hold here to
-  // stop the ring strobing between words. Both are invisible to people in the
-  // room, who never see this page, but the viewer hears the voice and the
-  // audio and the animation are encoded from the SAME page, so the lag went
-  // out on air.
+  // The stage used to animate from speaker-change events, plus an 800ms hold
+  // here to stop the ring strobing between words. Both delays are invisible
+  // to people in the room, who never see this page, but the viewer hears the
+  // voice and the audio and the animation are encoded from the SAME page, so
+  // the lag went out on air.
   //
   // Reading the audio directly removes both delays: the analyser sees the
-  // waveform we are already playing, so it reacts in a frame. LiveKit's
-  // events stay as the fallback for any track we could not analyse, and for
-  // browsers with no AudioContext.
+  // waveform we are already playing, so it reacts in a frame. The events stay
+  // as the fallback for any track we could not analyse, and for browsers with
+  // no AudioContext.
   var audioCtx = null;
   var meters = {}; // identity -> { source, analyser, freq, time }
   var levelFrame = null;
@@ -567,9 +566,8 @@
   }
 
   function setSpeaking(identity, speaking) {
-    // A metered track is the better authority: it is the audio itself rather
-    // than the SFU's opinion of it, arriving a frame later instead of a
-    // detection interval later.
+    // A metered track is the better authority: it is the audio itself,
+    // arriving a frame later instead of a detection interval later.
     if (meters[identity]) return;
     var p = participants[identity];
     if (!p) return;
@@ -597,7 +595,7 @@
     el.play().catch(function () {});
     audioElements[identity] = el;
     // Same stream, read rather than played, so the stage animates from the
-    // audio instead of from the SFU's speaker events.
+    // audio instead of from speaker events.
     meter(identity, stream);
   }
 
@@ -614,7 +612,7 @@
   function signalStart() {
     if (startSignalSent) return;
     startSignalSent = true;
-    // Egress waits for this line on the console before it starts capturing.
+    // Console signal that the stage is up and ready to be captured.
     console.log("START_RECORDING");
   }
 
@@ -632,7 +630,7 @@
     render();
   }
 
-  // ?debug=1 narrates the LiveKit handshake on the page. Off by default,
+  // ?debug=1 narrates the connection handshake on the page. Off by default,
   // because this text would otherwise go out on air; on, it is the only way
   // to see why a browser source is silent, since a switcher has no console.
   var DEBUG = /[?&]debug=1\b/.test(location.search);
@@ -706,11 +704,11 @@
     });
 
     // Browsers refuse to start audio without a user gesture, and the page has
-    // no one to click it. Egress and OBS both run their Chrome with autoplay
-    // allowed, so this only ever bites a plain tab (the admin Preview), where
-    // it used to fail silently: video-less stage, everything moving, no
-    // sound, no clue. startAudio() is LiveKit's unblock, and any click on the
-    // page satisfies the gesture requirement.
+    // no one to click it. A capture browser runs with autoplay allowed, so
+    // this only ever bites a plain tab (the admin Preview), where it used to
+    // fail silently: video-less stage, everything moving, no sound, no clue.
+    // startAudio() is the unblock, and any click on the page satisfies the
+    // gesture requirement.
     room.on(LK.RoomEvent.AudioPlaybackStatusChanged, function () {
       if (room.canPlaybackAudio) {
         setStatus("");
@@ -719,9 +717,9 @@
       setStatus("Audio blocked. Click the page to start it.");
 
       // A click is the reliable unblock, but nothing can click a browser
-      // source, so keep asking for a while as well. Chromium grants playback
-      // once its media engagement allows it, so a retry can recover without
-      // anyone touching the page.
+      // source, so keep asking for a while as well: playback can become
+      // allowed later, and a retry then recovers without anyone touching the
+      // page.
       var tries = 0;
       var retry = setInterval(function () {
         if (room.canPlaybackAudio || ++tries > 10) {
@@ -769,8 +767,8 @@
     });
 
     room.on(LK.RoomEvent.Disconnected, function () {
-      // The SFU room ended (Voice deletes empty rooms) or the egress is
-      // being torn down. Clear the stage rather than showing ghosts.
+      // The room ended (Voice deletes empty rooms) or the egress is being
+      // torn down. Clear the stage rather than showing ghosts.
       Object.keys(audioElements).forEach(detachAudio);
       participants = {};
       render();
