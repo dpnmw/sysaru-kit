@@ -2,7 +2,9 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
+import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
+import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
 
 const STREAMS = "/admin/plugins/sysaru-kit/streams";
@@ -81,13 +83,18 @@ export default class SkOverview extends Component {
       return null;
     }
     if (this.probe.ok) {
-      return `SFU ${this.probe.rooms.latency_ms} ms, ${this.probe.rooms.count} rooms · Egress ${this.probe.egress.latency_ms} ms, ${this.probe.egress.active} active`;
+      return i18n("sysaru_kit.admin.overview.probe_result", {
+        sfu_ms: this.probe.rooms.latency_ms,
+        rooms: this.probe.rooms.count,
+        egress_ms: this.probe.egress.latency_ms,
+        active: this.probe.egress.active,
+      });
     }
     return (
       this.probe.error ||
       this.probe.rooms?.error ||
       this.probe.egress?.error ||
-      "Probe failed"
+      i18n("sysaru_kit.admin.overview.probe_failed")
     );
   }
 
@@ -97,7 +104,10 @@ export default class SkOverview extends Component {
     try {
       this.probe = await ajax(`${STREAMS}/probe.json`, { type: "POST" });
     } catch (e) {
-      this.probe = { ok: false, error: e?.jqXHR?.responseJSON?.error || "Probe failed" };
+      this.probe = {
+        ok: false,
+        error: e?.jqXHR?.responseJSON?.error || i18n("sysaru_kit.admin.overview.probe_failed"),
+      };
     } finally {
       this.probing = false;
     }
@@ -115,11 +125,10 @@ export default class SkOverview extends Component {
         {{#if this.voiceMissing}}
           <div class="sk-pcard sk-pcard--support">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Discourse Voice Required</h3>
-              <p class="sk-pcard__desc">Sysaru Kit is an addon for the Discourse
-                Voice plugin that ships with Discourse core. Enable it, then
-                configure its LiveKit connection. Sysaru Kit reuses it
-                automatically.</p>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.overview.voice_missing_title"}}</h3>
+              <p class="sk-pcard__desc">{{i18n
+                  "sysaru_kit.admin.overview.voice_missing_description"
+                }}</p>
             </div>
           </div>
         {{/if}}
@@ -127,10 +136,10 @@ export default class SkOverview extends Component {
         {{#if this.voiceDisabled}}
           <div class="sk-pcard sk-pcard--support">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Discourse Voice Is Off</h3>
-              <p class="sk-pcard__desc">Turn on the
-                <code>voice_enabled</code>
-                site setting. Rooms only exist while Voice is enabled.</p>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.overview.voice_off_title"}}</h3>
+              <p class="sk-pcard__desc">{{trustHTML
+                  (i18n "sysaru_kit.admin.overview.voice_off_description")
+                }}</p>
             </div>
           </div>
         {{/if}}
@@ -138,40 +147,35 @@ export default class SkOverview extends Component {
         {{#if this.notConfigured}}
           <div class="sk-pcard sk-pcard--support">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">LiveKit Not Configured</h3>
-              <p class="sk-pcard__desc">No LiveKit connection found. Set the
-                Discourse Voice LiveKit URL, API key and secret (or the
-                sysaru_kit override settings) to enable broadcasting.</p>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.overview.not_configured_title"}}</h3>
+              <p class="sk-pcard__desc">{{i18n
+                  "sysaru_kit.admin.overview.not_configured_description"
+                }}</p>
             </div>
           </div>
         {{/if}}
 
         {{#if this.policyDisabled}}
-          <div class="sk-notice sk-notice--warn">The Voice LiveKit room policy
-            is
-            <strong>disabled</strong>, so rooms run on mesh and cannot be
-            captured. Going live raises it to
-            <strong>per_room</strong>
-            automatically; set it to
-            <strong>all_rooms</strong>
-            if every room should be broadcastable.</div>
+          <div class="sk-notice sk-notice--warn">{{trustHTML
+              (i18n "sysaru_kit.admin.overview.policy_notice")
+            }}</div>
         {{/if}}
 
         <div class="sk-pcard sk-pcard--settings">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">Live Right Now</h3>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.overview.live_now"}}</h3>
             <div class="sk-stats">
               <div class="sk-stat">
                 <span class="sk-stat__value">{{this.roomCount}}</span>
-                <span class="sk-stat__label">Voice rooms</span>
+                <span class="sk-stat__label">{{i18n "sysaru_kit.admin.overview.stat_rooms"}}</span>
               </div>
               <div class="sk-stat">
                 <span class="sk-stat__value">{{this.liveCount}}</span>
-                <span class="sk-stat__label">Streaming live</span>
+                <span class="sk-stat__label">{{i18n "sysaru_kit.admin.overview.stat_live"}}</span>
               </div>
               <div class="sk-stat">
                 <span class="sk-stat__value">{{this.participantCount}}</span>
-                <span class="sk-stat__label">People in rooms</span>
+                <span class="sk-stat__label">{{i18n "sysaru_kit.admin.overview.stat_people"}}</span>
               </div>
             </div>
           </div>
@@ -180,22 +184,22 @@ export default class SkOverview extends Component {
         {{#if this.ready}}
           <div class="sk-pcard sk-pcard--community">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Connection Check</h3>
-              <p class="sk-pcard__desc">One round trip to the LiveKit
-                RoomService and one to the Egress service. If Go Live does
-                nothing, start here.</p>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.overview.connection_title"}}</h3>
+              <p class="sk-pcard__desc">{{i18n
+                  "sysaru_kit.admin.overview.connection_description"
+                }}</p>
               <div class="sk-links__actions">
                 <button
                   type="button"
                   class="btn btn-default"
                   disabled={{this.probing}}
                   {{on "click" this.runProbe}}
-                >{{if this.probing "Checking…" "Test Connection"}}</button>
+                >{{if this.probing (i18n "sysaru_kit.admin.overview.checking") (i18n "sysaru_kit.admin.overview.test_connection")}}</button>
                 {{#if this.probe}}
                   <span
                     class="sk-status-pill
                       {{if this.probe.ok 'sk-status-pill--ok' 'sk-status-pill--bad'}}"
-                  >{{if this.probe.ok "Reachable" "Unreachable"}}</span>
+                  >{{if this.probe.ok (i18n "sysaru_kit.admin.overview.reachable") (i18n "sysaru_kit.admin.overview.unreachable")}}</span>
                   <span class="sk-mono">{{this.probeLabel}}</span>
                 {{/if}}
               </div>
@@ -205,12 +209,8 @@ export default class SkOverview extends Component {
 
         <div class="sk-pcard sk-pcard--community">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">How It Works</h3>
-            <p class="sk-pcard__desc">Pick a room in the Streams tab, add one or
-              more RTMP destinations, and go live. LiveKit egress renders your
-              branded broadcast page, configured in the Broadcast Design tab,
-              and pushes it to every destination. Vertical layout is available
-              for portrait platforms.</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.overview.how_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.overview.how_description"}}</p>
           </div>
         </div>
       </:content>
