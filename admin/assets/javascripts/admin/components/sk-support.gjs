@@ -4,6 +4,11 @@ import { htmlSafe } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import SkPageLayout from "./sk-page-layout";
 import SkRow from "./sk-row";
+import DButton from "discourse/components/d-button";
+import { action } from "@ember/object";
+import { popupAjaxError } from "discourse/lib/ajax-error";
+import { clipboardCopy } from "discourse/lib/utilities";
+import { i18n } from "discourse-i18n";
 
 const PLUGIN_ID = "sysaru-kit";
 const STATUS = "/admin/plugins/sysaru-kit/support/status";
@@ -20,6 +25,8 @@ const DOCKER_LATEST = "/admin/docker/latest";
 const UPDATE_PAGE = "/admin/update";
 
 const ICONS = {
+  report:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
   repo:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
   cart:
@@ -138,6 +145,65 @@ export default class SkSupport extends Component {
     return `${REPO}/releases`;
   }
 
+  // "idle", "working", "copied", "downloaded" or "failed".
+  @tracked reportState = "idle";
+
+  // Fetched once per press. The bundle is built server side on demand rather
+  // than kept fresh, because building it reads Redis and the database.
+  async fetchReport() {
+    const report = await ajax(`/admin/plugins/sysaru-kit/support/diagnostics.json`);
+    return JSON.stringify(report, null, 2);
+  }
+
+  @action
+  async copyReport() {
+    this.reportState = "working";
+    try {
+      await clipboardCopy(await this.fetchReport());
+      this.reportState = "copied";
+    } catch (e) {
+      this.reportState = "failed";
+      popupAjaxError(e);
+    }
+  }
+
+  // Offered alongside copying because a long report is easier to attach to a
+  // ticket as a file, and some browsers refuse a large clipboard write.
+  @action
+  async downloadReport() {
+    this.reportState = "working";
+    try {
+      const url = URL.createObjectURL(
+        new Blob([await this.fetchReport()], { type: "application/json" })
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sysaru-kit-diagnostics-${new Date()
+        .toISOString()
+        .slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      this.reportState = "downloaded";
+    } catch (e) {
+      this.reportState = "failed";
+      popupAjaxError(e);
+    }
+  }
+
+  get reportBusy() {
+    return this.reportState === "working";
+  }
+
+  get reportStateLabel() {
+    return this.reportState === "copied"
+      ? i18n("sysaru_kit.admin.support.diagnostics.copied")
+      : i18n("sysaru_kit.admin.support.diagnostics.downloaded");
+  }
+
+  get reportDone() {
+    return this.reportState === "copied" || this.reportState === "downloaded";
+  }
+
   <template>
     <SkPageLayout
       @titleLabel="sysaru_kit.admin.support_title"
@@ -167,6 +233,40 @@ export default class SkSupport extends Component {
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
             </div>
+          </div>
+        </div>
+
+        {{! ── Diagnostic report ── }}
+        <div class="sk-pcard sk-pcard--settings">
+          <div class="sk-pcard__body">
+            <h3 class="sk-pcard__heading"><span
+                class="sk-pcard__heading-icon"
+              >{{iconHtml "report"}}</span>{{i18n
+                "sysaru_kit.admin.support.diagnostics.title"
+              }}</h3>
+            <p class="sk-pcard__desc">{{i18n
+                "sysaru_kit.admin.support.diagnostics.description"
+              }}</p>
+            <div class="sk-support__actions">
+              <DButton
+                @label="sysaru_kit.admin.support.diagnostics.copy"
+                @isLoading={{this.reportBusy}}
+                @action={{this.copyReport}}
+                class="btn-primary btn-small"
+              />
+              <DButton
+                @label="sysaru_kit.admin.support.diagnostics.download"
+                @isLoading={{this.reportBusy}}
+                @action={{this.downloadReport}}
+                class="btn-default btn-small"
+              />
+              {{#if this.reportDone}}
+                <span class="sk-support__badge sk-support__badge--on">{{this.reportStateLabel}}</span>
+              {{/if}}
+            </div>
+            <p class="sk-support__muted">{{i18n
+                "sysaru_kit.admin.support.diagnostics.privacy"
+              }}</p>
           </div>
         </div>
 

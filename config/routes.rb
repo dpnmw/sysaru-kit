@@ -49,5 +49,8 @@ Discourse::Application.routes.draw do
 
     # Support tab: the installed version.
     get "/support/status" => "sysaru_kit/admin_support#status"
+    # The bundle an admin pastes into a support ticket, so a question can be
+    # answered without anyone needing access to the forum.
+    get "/support/diagnostics" => "sysaru_kit/admin_support#diagnostics"
   end
 end

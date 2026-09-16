@@ -64,6 +64,7 @@ after_initialize do
     next
   end
 
+  require_relative "lib/sysaru_kit/support_report"
   require_relative "lib/sysaru_kit/livekit"
   require_relative "lib/sysaru_kit/scenes"
   require_relative "lib/sysaru_kit/capture"

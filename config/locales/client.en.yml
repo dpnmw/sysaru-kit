@@ -2,6 +2,15 @@ en:
   js:
     sysaru_kit:
       admin:
+        support:
+          diagnostics:
+            title: "Diagnostic Report"
+            description: "Versions, settings, table counts and recent errors, for a support ticket."
+            copy: "Copy Report"
+            download: "Download"
+            copied: "Copied"
+            downloaded: "Downloaded"
+            privacy: "Passwords, tokens and keys are replaced by a placeholder, and no request data, member names or topic content is included. Read it before you send it."
         title: "Sysaru Kit"
         tagline: "LiveKit audio broadcasting for Discourse Voice"
         footer:

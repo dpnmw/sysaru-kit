@@ -9,6 +9,12 @@ module SysaruKit
       render json: { version: installed_version }
     end
 
+    # The whole bundle in one response. Building it touches Redis and the
+    # database, so it is a deliberate button press rather than part of #status.
+    def diagnostics
+      render json: SysaruKit::SupportReport.report
+    end
+
     private
 
     def installed_version
