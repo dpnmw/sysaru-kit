@@ -17,9 +17,45 @@ register_svg_icon "tower-broadcast"
 
 add_admin_route "sysaru_kit.admin.title", "sysaru-kit", use_new_show_route: true, icon: "podcast"
 
-require_relative "lib/sysaru_kit"
+# Boot guard. Discourse evaluates this file inside Plugin::Instance#activate!
+# with no rescue of its own, and notify_after_initialize re-raises anything
+# that is not a missing table during a first migration. An exception raised
+# from here therefore fails the whole boot, and a failed boot fails
+# ./launcher rebuild, which stopped the running container before it started
+# bootstrapping. The forum goes down and stays down.
+#
+# So nothing in this file is allowed to raise. What the guard guarantees is
+# that the forum boots: a load failure leaves the plugin completely
+# uninitialised, and a failure part way through after_initialize leaves
+# whatever registered before it in place, because that cannot be unwound.
+# Either way it is a support ticket rather than an outage.
+#
+# ScriptError is named alongside StandardError because a syntax error in a
+# required file is a ScriptError, which would otherwise go straight past the
+# rescue, and a broken file is the likeliest way a bad release lands here.
+#
+# Rails.logger does not exist yet during activate!, which runs from
+# config/application.rb, so the reporter falls back to stderr. Calling it
+# unguarded is itself a way to fail the boot.
+sysaru_kit_boot_failed = ->(phase, e) do
+  message = "[sysaru-kit] #{phase} failed, plugin inactive: #{e.class}: #{e.message}\n" +
+    Array(e.backtrace).first(10).join("\n")
+  logger = (defined?(Rails) && Rails.respond_to?(:logger)) ? Rails.logger : nil
+  logger ? logger.error(message) : STDERR.puts(message)
+end
+sysaru_kit_loaded = true
+
+begin
+  require_relative "lib/sysaru_kit"
+rescue StandardError, ScriptError => e
+  sysaru_kit_loaded = false
+  sysaru_kit_boot_failed.call("load", e)
+end
 
 after_initialize do
+  # The required files above did not load, so nothing below can run.
+  next unless sysaru_kit_loaded
+
   # Kit is an addon for Discourse Voice (plugins/voice in core). Plugins
   # load alphabetically, so Voice's constants exist by the time this runs;
   # without them there is nothing to broadcast and every route stays dark.
@@ -104,4 +140,6 @@ after_initialize do
       Rails.logger.warn("[sysaru-kit] room cleanup failed: #{e.message}")
     end
   end
+rescue StandardError, ScriptError => e
+  sysaru_kit_boot_failed.call("initialization", e)
 end
