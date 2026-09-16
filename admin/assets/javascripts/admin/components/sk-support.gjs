@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { htmlSafe } from "@ember/template";
+import { htmlSafe, trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import SkPageLayout from "./sk-page-layout";
 import SkRow from "./sk-row";
@@ -107,15 +107,19 @@ export default class SkSupport extends Component {
   get updateLabel() {
     switch (this.updateState) {
       case "checking":
-        return "Checking…";
+        return i18n("sysaru_kit.admin.support.status.checking");
       case "current":
-        return "Up to date";
+        return i18n("sysaru_kit.admin.support.status.current");
       case "behind":
+        // i18n picks one or other from the count, so a language with more
+        // plural forms than English gets them.
         return this.commitsBehind
-          ? `${this.commitsBehind} ${this.commitsBehind === 1 ? "commit" : "commits"} behind`
-          : "Update available";
+          ? i18n("sysaru_kit.admin.support.status.behind", {
+              count: this.commitsBehind,
+            })
+          : i18n("sysaru_kit.admin.support.status.update_available");
       default:
-        return "Unavailable";
+        return i18n("sysaru_kit.admin.support.status.unavailable");
     }
   }
 
@@ -219,17 +223,17 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "ticket"}}</span>Plugin Support</h3>
-            <p class="sk-pcard__desc">Sysaru Kit is free and open source, and bugs in it are fixed at no charge. Before opening a ticket, try Safe Mode
-              and check the error log: this plugin's lines start with
-              <code>[sysaru-kit]</code>.</p>
+              >{{iconHtml "ticket"}}</span>{{i18n "sysaru_kit.admin.support.plugin_support.title"}}</h3>
+            <p class="sk-pcard__desc">{{trustHTML
+                (i18n "sysaru_kit.admin.support.plugin_support.description")
+              }}</p>
             <div class="sk-support__links">
               <a href="/safe-mode" class="sk-support__link">
-                <span>Check in Safe Mode First</span>
+                <span>{{i18n "sysaru_kit.admin.support.links.safe_mode"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
               <a href="/logs" class="sk-support__link">
-                <span>View Error Logs</span>
+                <span>{{i18n "sysaru_kit.admin.support.links.error_logs"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
             </div>
@@ -275,9 +279,8 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "cart"}}</span>Paid Support</h3>
-            <p class="sk-pcard__desc">A one time charge for work on your own
-              forum: self hosted LiveKit setup, custom changes and upgrade help.</p>
+              >{{iconHtml "cart"}}</span>{{i18n "sysaru_kit.admin.support.paid.title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.support.paid.description"}}</p>
             <div class="sk-support__links">
               <a
                 href={{PAID_SUPPORT_URL}}
@@ -285,7 +288,7 @@ export default class SkSupport extends Component {
                 rel="noopener noreferrer"
                 class="sk-support__link"
               >
-                <span>Purchase Paid Support</span>
+                <span>{{i18n "sysaru_kit.admin.support.links.purchase"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
               <a
@@ -294,7 +297,7 @@ export default class SkSupport extends Component {
                 rel="noopener noreferrer"
                 class="sk-support__link"
               >
-                <span>Open a Support Ticket</span>
+                <span>{{i18n "sysaru_kit.admin.support.links.ticket"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
             </div>
@@ -306,7 +309,7 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "github"}}</span>Plugin Repository</h3>
+              >{{iconHtml "github"}}</span>{{i18n "sysaru_kit.admin.support.repo.title"}}</h3>
             <div class="sk-support__links">
               <a
                 href={{REPO}}
@@ -314,7 +317,7 @@ export default class SkSupport extends Component {
                 rel="noopener noreferrer"
                 class="sk-support__link"
               >
-                <span>View Plugin Repository</span>
+                <span>{{i18n "sysaru_kit.admin.support.links.repository"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
               <a
@@ -323,7 +326,7 @@ export default class SkSupport extends Component {
                 rel="noopener noreferrer"
                 class="sk-support__link"
               >
-                <span>View Commit History</span>
+                <span>{{i18n "sysaru_kit.admin.support.links.commits"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
             </div>
@@ -335,13 +338,13 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "update"}}</span>Plugin Updates</h3>
-            <SkRow @title="Installed Version"><span>{{this.version}}</span></SkRow>
+              >{{iconHtml "update"}}</span>{{i18n "sysaru_kit.admin.support.updates.title"}}</h3>
+            <SkRow @title={{i18n "sysaru_kit.admin.support.updates.installed_version"}}><span>{{this.version}}</span></SkRow>
             <SkRow
-              @title="Update Status"
+              @title={{i18n "sysaru_kit.admin.support.updates.status"}}
               @desc={{if
                 this.updateUnavailable
-                "Checked through Docker Manager, which is not available on this install."
+                (i18n "sysaru_kit.admin.support.updates.unavailable_description")
               }}
             >
               <span class={{this.updateBadgeClass}}>{{this.updateLabel}}</span>
@@ -354,12 +357,12 @@ export default class SkSupport extends Component {
                   rel="noopener noreferrer"
                   class="sk-support__link"
                 >
-                  <span>View Releases</span>
+                  <span>{{i18n "sysaru_kit.admin.support.links.releases"}}</span>
                   <span class="sk-support__arrow">&rarr;</span>
                 </a>
               {{else}}
                 <a href={{this.updatePageUrl}} class="sk-support__link">
-                  <span>Open Update Page</span>
+                  <span>{{i18n "sysaru_kit.admin.support.links.update_page"}}</span>
                   <span class="sk-support__arrow">&rarr;</span>
                 </a>
               {{/if}}

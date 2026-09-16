@@ -22,26 +22,34 @@ const PRESETS = [
 ];
 
 const COLOR_FIELDS = [
-  { key: "accent_color", title: "Accent Color", desc: "Rings, waveforms and CTA" },
-  { key: "background_color_1", title: "Background Start", desc: "First gradient stop, or the solid color" },
-  { key: "background_color_2", title: "Background Middle", desc: "Second gradient stop" },
-  { key: "background_color_3", title: "Background End", desc: "Third gradient stop" },
-  { key: "text_color", title: "Text Color", desc: "Names and labels" },
-  { key: "cta_background_color", title: "CTA Background", desc: "Fill color of the CTA pill" },
-  { key: "cta_text_color", title: "CTA Text Color", desc: "Label color of the CTA pill" },
+  { key: "accent_color" },
+  { key: "background_color_1" },
+  { key: "background_color_2" },
+  { key: "background_color_3" },
+  { key: "text_color" },
+  { key: "cta_background_color" },
+  { key: "cta_text_color" },
 ];
 
 const TEXT_FIELDS = [
-  { key: "title_override", title: "Title Override", desc: "Replaces the room name when set" },
-  { key: "font_family", title: "Google Font", desc: "Font family name, e.g. Outfit" },
-  { key: "background_image_opacity", title: "Background Image Opacity", desc: "0 to 1, e.g. 0.06 for a subtle wash" },
+  { key: "title_override" },
+  { key: "font_family" },
+  { key: "background_image_opacity" },
 ];
 
 const UPLOAD_FIELDS = [
-  { key: "logo_url", title: "Logo", desc: "Shown bottom left when the Logo switch is on", id: "sk-logo-uploader" },
-  { key: "background_image_url", title: "Background Image", desc: "Shown over the background colors when Image Background is on", id: "sk-background-image-uploader" },
-  { key: "background_image_vertical_url", title: "Background Image (Vertical)", desc: "Used automatically for vertical broadcasts; falls back to the image above", id: "sk-background-image-vertical-uploader" },
+  { key: "logo_url", id: "sk-logo-uploader" },
+  { key: "background_image_url", id: "sk-background-image-uploader" },
+  { key: "background_image_vertical_url", id: "sk-background-image-vertical-uploader" },
 ];
+
+function withLabels(fields) {
+  return fields.map((f) => ({
+    ...f,
+    title: i18n(`sysaru_kit.admin.design.fields.${f.key}.title`),
+    desc: i18n(`sysaru_kit.admin.design.fields.${f.key}.desc`),
+  }));
+}
 
 const BACKGROUND_STYLES = ["gradient", "solid"];
 
@@ -54,11 +62,24 @@ export default class SkDesign extends Component {
   @tracked saving = false;
   @tracked dirty = false;
 
-  colorFields = COLOR_FIELDS;
-  textFields = TEXT_FIELDS;
-  uploadFields = UPLOAD_FIELDS;
+  get colorFields() {
+    return withLabels(COLOR_FIELDS);
+  }
+
+  get textFields() {
+    return withLabels(TEXT_FIELDS);
+  }
+
+  get uploadFields() {
+    return withLabels(UPLOAD_FIELDS);
+  }
   presets = PRESETS;
-  backgroundStyles = BACKGROUND_STYLES;
+  get backgroundStyleOptions() {
+    return BACKGROUND_STYLES.map((value) => ({
+      value,
+      label: i18n(`sysaru_kit.admin.design.background_style.${value}`),
+    }));
+  }
 
   constructor() {
     super(...arguments);
@@ -152,7 +173,7 @@ export default class SkDesign extends Component {
         {{#if this.loaded}}
           <div class="sk-pcard sk-pcard--community">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Look &amp; Branding</h3>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.design.heading"}}</h3>
               <div class="sk-preset-row">
                 {{#each this.presets as |p|}}
                   <button
@@ -163,18 +184,18 @@ export default class SkDesign extends Component {
                 {{/each}}
               </div>
               <SkRow
-                @title="Background Style"
-                @desc="Three-stop gradient, or a single solid color"
+                @title={{i18n "sysaru_kit.admin.design.background_style.title"}}
+                @desc={{i18n "sysaru_kit.admin.design.background_style.desc"}}
               >
-                {{#each this.backgroundStyles as |s|}}
+                {{#each this.backgroundStyleOptions as |s|}}
                   <label class="sk-layout-pick">
                     <input
                       type="radio"
                       name="sk-background-style"
-                      checked={{this.isBackgroundStyle s}}
-                      {{on "change" (fn this.setBackgroundStyle s)}}
+                      checked={{this.isBackgroundStyle s.value}}
+                      {{on "change" (fn this.setBackgroundStyle s.value)}}
                     />
-                    <span>{{s}}</span>
+                    <span>{{s.label}}</span>
                   </label>
                 {{/each}}
               </SkRow>
@@ -226,9 +247,9 @@ export default class SkDesign extends Component {
               class="btn btn-primary"
               disabled={{this.saving}}
               {{on "click" this.save}}
-            >{{if this.saving "Saving…" "Save Design"}}</button>
+            >{{if this.saving (i18n "sysaru_kit.admin.design.saving") (i18n "sysaru_kit.admin.design.save")}}</button>
             {{#if this.dirty}}
-              <span class="sk-status-pill sk-status-pill--warn">Unsaved changes</span>
+              <span class="sk-status-pill sk-status-pill--warn">{{i18n "sysaru_kit.admin.design.unsaved"}}</span>
             {{/if}}
           </div>
         {{/if}}

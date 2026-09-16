@@ -3,6 +3,36 @@ en:
     sysaru_kit:
       admin:
         support:
+          plugin_support:
+            title: "Plugin Support"
+            description: "Free and open source, and bugs are fixed at no charge. Try Safe Mode first, and check the log for <code>[sysaru-kit]</code> lines."
+          paid:
+            title: "Paid Support"
+            description: "A one time charge for work on your forum: self hosted LiveKit setup, custom changes and upgrade help."
+          repo:
+            title: "Plugin Repository"
+          updates:
+            title: "Plugin Updates"
+            installed_version: "Installed Version"
+            status: "Update Status"
+            unavailable_description: "Checked through Docker Manager, which is not available on this install."
+          status:
+            checking: "Checking…"
+            current: "Up to date"
+            behind:
+              one: "%{count} commit behind"
+              other: "%{count} commits behind"
+            update_available: "Update available"
+            unavailable: "Unavailable"
+          links:
+            safe_mode: "Check in Safe Mode First"
+            error_logs: "View Error Logs"
+            purchase: "Purchase Paid Support"
+            ticket: "Open a Support Ticket"
+            repository: "View Plugin Repository"
+            commits: "View Commit History"
+            releases: "View Releases"
+            update_page: "Open Update Page"
           diagnostics:
             title: "Diagnostic Report"
             description: "Versions, settings, table counts and recent errors, for a support ticket."
@@ -16,6 +46,71 @@ en:
         footer:
           powered_by: "Powered by <a href='%{url}' target='_blank' rel='noopener noreferrer'>Sysaru</a>."
           copyright: "© %{year} <a href='%{url}' target='_blank' rel='noopener noreferrer'>DPN MEDIA WORKS</a>. All rights reserved."
+        preview:
+          on_air: "ON AIR (%{layout})"
+          live_note: "This is the real stage as the stream sees it right now."
+          idle_note: "The room is idle, so the stage shows placeholder tiles with your saved design and features."
+          save_hint: "Save on the Broadcast or Design tabs, then reload here."
+          room_on_air: "(on air)"
+          reload: "Reload"
+          open_full: "Open full size"
+          frame_title: "Broadcast preview"
+          empty_title: "No Rooms Yet"
+          empty_description: "Create a room in Discourse Voice first. The preview renders the broadcast page for a room."
+          layouts:
+            speaker: "Speaker"
+            grid: "Grid"
+            vertical: "Vertical"
+        design:
+          heading: "Look & Branding"
+          background_style:
+            title: "Background Style"
+            desc: "Three stop gradient, or a single solid colour"
+            gradient: "Gradient"
+            solid: "Solid"
+          save: "Save Design"
+          saving: "Saving…"
+          unsaved: "Unsaved changes"
+          fields:
+            accent_color:
+              title: "Accent Color"
+              desc: "Rings, waveforms and CTA"
+            background_color_1:
+              title: "Background Start"
+              desc: "First gradient stop, or the solid color"
+            background_color_2:
+              title: "Background Middle"
+              desc: "Second gradient stop"
+            background_color_3:
+              title: "Background End"
+              desc: "Third gradient stop"
+            text_color:
+              title: "Text Color"
+              desc: "Names and labels"
+            cta_background_color:
+              title: "CTA Background"
+              desc: "Fill color of the CTA pill"
+            cta_text_color:
+              title: "CTA Text Color"
+              desc: "Label color of the CTA pill"
+            title_override:
+              title: "Title Override"
+              desc: "Replaces the room name when set"
+            font_family:
+              title: "Google Font"
+              desc: "Font family name, e.g. Outfit"
+            background_image_opacity:
+              title: "Background Image Opacity"
+              desc: "0 to 1, e.g. 0.06 for a subtle wash"
+            logo_url:
+              title: "Logo"
+              desc: "Shown bottom left when the Logo switch is on"
+            background_image_url:
+              title: "Background Image"
+              desc: "Shown over the background colors when Image Background is on"
+            background_image_vertical_url:
+              title: "Background Image (Vertical)"
+              desc: "Used automatically for vertical broadcasts; falls back to the image above"
         overview:
           voice_missing_title: "Discourse Voice Required"
           voice_missing_description: "Sysaru Kit is an add-on for Discourse Voice, which ships with core. Enable it and set its LiveKit connection."

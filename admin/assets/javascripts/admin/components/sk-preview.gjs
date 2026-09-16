@@ -6,6 +6,7 @@ import { action } from "@ember/object";
 import { eq } from "truth-helpers";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
 
 const STREAMS = "/admin/plugins/sysaru-kit/streams";
@@ -21,6 +22,13 @@ export default class SkPreview extends Component {
   @tracked reloadKey = 0;
 
   layouts = ["speaker", "grid", "vertical"];
+
+  get layoutOptions() {
+    return this.layouts.map((value) => ({
+      value,
+      label: i18n(`sysaru_kit.admin.preview.layouts.${value}`),
+    }));
+  }
 
   constructor() {
     super(...arguments);
@@ -94,55 +102,58 @@ export default class SkPreview extends Component {
                 <h3 class="sk-pcard__heading">
                   {{this.room.name}}
                   {{#if this.room.live}}
-                    <span class="sk-stream-live">● ON AIR ({{this.room.layout}})</span>
+                    <span class="sk-stream-live">●&nbsp;{{i18n
+                      "sysaru_kit.admin.preview.on_air"
+                      layout=this.room.layout
+                    }}</span>
                   {{/if}}
                 </h3>
                 <p class="sk-pcard__desc">
                   {{#if this.room.live}}
-                    This is the real stage as the stream sees it right now.
+                    {{i18n "sysaru_kit.admin.preview.live_note"}}
                   {{else}}
-                    The room is idle, so the stage shows placeholder tiles with
-                    your saved design and features.
+                    {{i18n "sysaru_kit.admin.preview.idle_note"}}
                   {{/if}}
-                  Save on the Broadcast or Design tabs, then reload here.
+                  {{i18n "sysaru_kit.admin.preview.save_hint"}}
                 </p>
                 <div class="sk-preview-toolbar">
                   <select {{on "change" this.selectRoom}}>
                     {{#each this.rooms as |r|}}
                       <option value={{r.id}} selected={{eq r.id this.roomId}}>
-                        {{r.name}}{{#if r.live}} (on air){{/if}}
+                        {{r.name}}{{#if r.live}}
+                          {{i18n "sysaru_kit.admin.preview.room_on_air"}}{{/if}}
                       </option>
                     {{/each}}
                   </select>
-                  {{#each this.layouts as |l|}}
+                  {{#each this.layoutOptions as |opt|}}
                     <label class="sk-layout-pick">
                       <input
                         type="radio"
                         name="sk-preview-layout"
-                        checked={{eq this.layout l}}
-                        {{on "change" (fn this.setLayout l)}}
+                        checked={{eq this.layout opt.value}}
+                        {{on "change" (fn this.setLayout opt.value)}}
                       />
-                      <span>{{l}}</span>
+                      <span>{{opt.label}}</span>
                     </label>
                   {{/each}}
                   <button
                     type="button"
                     class="btn btn-default btn-small"
                     {{on "click" this.reload}}
-                  >Reload</button>
+                  >{{i18n "sysaru_kit.admin.preview.reload"}}</button>
                   <a
                     class="btn btn-default btn-small"
                     href={{this.previewUrl}}
                     target="_blank"
                     rel="noopener noreferrer"
-                  >Open full size</a>
+                  >{{i18n "sysaru_kit.admin.preview.open_full"}}</a>
                 </div>
                 <div
                   class="sk-preview-frame
                     {{if this.isVertical 'sk-preview-frame--vertical'}}"
                 >
                   <iframe
-                    title="Broadcast preview"
+                    title={{i18n "sysaru_kit.admin.preview.frame_title"}}
                     src={{this.previewUrl}}
                     allow="autoplay"
                   ></iframe>
@@ -152,9 +163,12 @@ export default class SkPreview extends Component {
           {{else}}
             <div class="sk-pcard sk-pcard--support">
               <div class="sk-pcard__body">
-                <h3 class="sk-pcard__heading">No Rooms Yet</h3>
-                <p class="sk-pcard__desc">Create a room in Discourse Voice
-                  first. The preview renders the broadcast page for a room.</p>
+                <h3 class="sk-pcard__heading">{{i18n
+                    "sysaru_kit.admin.preview.empty_title"
+                  }}</h3>
+                <p class="sk-pcard__desc">{{i18n
+                    "sysaru_kit.admin.preview.empty_description"
+                  }}</p>
               </div>
             </div>
           {{/if}}
