@@ -10,7 +10,7 @@ en:
             download: "Download"
             copied: "Copied"
             downloaded: "Downloaded"
-            privacy: "Passwords, tokens and keys are replaced by a placeholder, and no request data, member names or topic content is included. Read it before you send it."
+            privacy: "Secrets are masked. No request data, usernames or topic content. Read it before sending."
         title: "Sysaru Kit"
         tagline: "LiveKit audio broadcasting for Discourse Voice"
         footer:
