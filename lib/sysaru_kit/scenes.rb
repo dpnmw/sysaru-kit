@@ -35,28 +35,18 @@ module SysaruKit
 
     DEFINITIONS = {
       "full" => {
-        label: "Full stage",
-        description: "Everything, on your background. What egress would send.",
         transparent: false,
         keep: nil, # nil means "whatever the plugin config says"
       },
       "speakers" => {
-        label: "Speakers only",
-        description:
-          "Participant tiles on transparency, so you can lay them over your own scene.",
         transparent: true,
         keep: %w[waveforms speaking_rings hand_raised hero_speaker_swap],
       },
       "ticker" => {
-        label: "Chat ticker",
-        description: "The chat strip alone, for a lower third.",
         transparent: true,
         keep: %w[chat_ticker],
       },
       "branding" => {
-        label: "Branding bar",
-        description:
-          "Logo, names and the live badge, with no participants. An overlay for any shot.",
         transparent: true,
         keep: %w[logo room_name site_name live_badge listener_count recording_badge],
       },
@@ -81,8 +71,11 @@ module SysaruKit
         DEFINITIONS.map do |name, scene|
           {
             name: name,
-            label: scene[:label],
-            description: scene[:description],
+            # Resolved here rather than in DEFINITIONS, which is frozen at
+            # load: a label baked in there would be whichever locale happened
+            # to be active when the file was first required.
+            label: I18n.t("sysaru_kit.scenes.#{name}.label"),
+            description: I18n.t("sysaru_kit.scenes.#{name}.description"),
             transparent: scene[:transparent],
             keep: scene[:keep],
           }

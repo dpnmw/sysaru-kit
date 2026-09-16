@@ -6,6 +6,22 @@ en:
     sysaru_kit_max_destinations: "Maximum RTMP destinations one broadcast fans out to"
     sysaru_kit_lost_egress_grace_minutes: "Minutes a broadcast may be missing from LiveKit's egress list before it is cleared"
   sysaru_kit:
+    scenes:
+      full:
+        label: "Full stage"
+        description: "Everything, on your background. What egress would send."
+      speakers:
+        label: "Speakers only"
+        description: "Participant tiles on transparency, so you can lay them over your own scene."
+      ticker:
+        label: "Chat ticker"
+        description: "The chat strip alone, for a lower third."
+      branding:
+        label: "Branding bar"
+        description: "Logo, names and the live badge, with no participants. An overlay for any shot."
+    errors:
+      http_status: "HTTP %{status}"
+      blocked_address: "The LiveKit URL resolves to an address this server is not allowed to reach"
     stream:
       already_live: "This room is already streaming."
       not_live: "This room is not streaming."

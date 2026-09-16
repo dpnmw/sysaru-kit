@@ -127,12 +127,12 @@ module SysaruKit
           Rails.logger.warn(
             "[sysaru-kit] egress #{method} failed: HTTP #{response.status} #{response.body.to_s.truncate(300)}",
           )
-          { ok: false, error: "HTTP #{response.status}" }
+          { ok: false, error: I18n.t("sysaru_kit.errors.http_status", status: response.status) }
         end
       rescue FinalDestination::SSRFDetector::DisallowedIpError
         {
           ok: false,
-          error: "The LiveKit URL resolves to an address this server is not allowed to reach",
+          error: I18n.t("sysaru_kit.errors.blocked_address"),
         }
       rescue StandardError => e
         Rails.logger.warn("[sysaru-kit] egress #{method} failed: #{e.class} #{e.message}")

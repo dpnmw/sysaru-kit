@@ -14,32 +14,42 @@ import SkToggle from "./sk-toggle";
 const BASE = "/admin/plugins/sysaru-kit/configs";
 
 const TOGGLES = [
-  { key: "animated_background", title: "Animated Background", desc: "Slow gradient drift behind the stage" },
-  { key: "show_background_image", title: "Image Background", desc: "Layer the uploaded image over the background colors" },
-  { key: "show_live_badge", title: "ON AIR Badge", desc: "Pulsing ON AIR indicator with the stream timer, top left" },
-  { key: "show_recording_badge", title: "REC Badge", desc: "Shows REC while Discourse Voice is recording the room" },
-  { key: "show_listener_count", title: "Listener Count", desc: "Live count of people listening, top right" },
-  { key: "show_waveforms", title: "Waveforms", desc: "Audio-level bars under the active speaker" },
-  { key: "show_speaking_rings", title: "Speaking Rings", desc: "Accent ring around whoever is talking" },
-  { key: "hero_speaker_swap", title: "Active Speaker Hero", desc: "Large tile follows the current speaker" },
-  { key: "show_hand_raised", title: "Raised Hands", desc: "Hand badge on listeners waiting to speak" },
-  { key: "show_join_toasts", title: "Join and Leave Toasts", desc: "Small notices when someone joins or leaves" },
-  { key: "show_room_name", title: "Room Name", desc: "Room title on the stage" },
-  { key: "show_site_name", title: "Site Name", desc: "Forum name, bottom left" },
-  { key: "show_logo", title: "Logo", desc: "Your logo, bottom left (upload it on the Design tab)" },
-  { key: "show_cta", title: "Call To Action", desc: "A promotional line along the bottom of the stage" },
-  { key: "show_chat_ticker", title: "Chat Ticker", desc: "Rotates the room's chat messages as a lower third" },
+  { key: "animated_background" },
+  { key: "show_background_image" },
+  { key: "show_live_badge" },
+  { key: "show_recording_badge" },
+  { key: "show_listener_count" },
+  { key: "show_waveforms" },
+  { key: "show_speaking_rings" },
+  { key: "hero_speaker_swap" },
+  { key: "show_hand_raised" },
+  { key: "show_join_toasts" },
+  { key: "show_room_name" },
+  { key: "show_site_name" },
+  { key: "show_logo" },
+  { key: "show_cta" },
+  { key: "show_chat_ticker" },
 ];
 
 const CTA_FIELDS = [
   {
     key: "cta_text",
-    title: "CTA Text",
-    desc: "The line itself, e.g. \"Listen live on our forum\". The stage is captured as video, so it is shown as text and cannot be clicked",
   },
 ];
 
 // Broadcast tab: the dynamic features of the broadcast page (the
+
+// Labels are resolved at render, not where the arrays above are declared:
+// those run when the file is imported, which can be before the locale is
+// loaded, so an i18n call there would freeze English in.
+function withLabels(fields, ns) {
+  return fields.map((f) => ({
+    ...f,
+    title: i18n(`${ns}.${f.key}.title`),
+    desc: i18n(`${ns}.${f.key}.desc`),
+  }));
+}
+
 // `features` config section). Colors, fonts and images live on Design.
 export default class SkBroadcast extends Component {
   @service toasts;
@@ -48,8 +58,12 @@ export default class SkBroadcast extends Component {
   @tracked saving = false;
   @tracked dirty = false;
 
-  toggles = TOGGLES;
-  ctaFields = CTA_FIELDS;
+  get toggles() {
+    return withLabels(TOGGLES, "sysaru_kit.admin.broadcast.fields");
+  }
+  get ctaFields() {
+    return withLabels(CTA_FIELDS, "sysaru_kit.admin.broadcast.fields");
+  }
 
   constructor() {
     super(...arguments);
@@ -115,10 +129,8 @@ export default class SkBroadcast extends Component {
         {{#if this.loaded}}
           <div class="sk-pcard sk-pcard--settings">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Dynamic Features</h3>
-              <p class="sk-pcard__desc">Everything the broadcast page can show
-                while a room is on air. Changes apply to the next page load,
-                so a running stream keeps what it started with.</p>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.broadcast.features_title"}}</h3>
+              <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.broadcast.features_description"}}</p>
               {{#each this.toggles as |t|}}
                 <SkRow @title={{t.title}} @desc={{t.desc}}>
                   <SkToggle
@@ -132,7 +144,7 @@ export default class SkBroadcast extends Component {
 
           <div class="sk-pcard sk-pcard--community">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Call To Action</h3>
+              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.broadcast.cta_title"}}</h3>
               {{#each this.ctaFields as |f|}}
                 <SkRow @title={{f.title}} @desc={{f.desc}}>
                   <input
@@ -151,9 +163,9 @@ export default class SkBroadcast extends Component {
               class="btn btn-primary"
               disabled={{this.saving}}
               {{on "click" this.save}}
-            >{{if this.saving "Saving…" "Save Broadcast"}}</button>
+            >{{if this.saving (i18n "sysaru_kit.admin.broadcast.saving") (i18n "sysaru_kit.admin.broadcast.save")}}</button>
             {{#if this.dirty}}
-              <span class="sk-status-pill sk-status-pill--warn">Unsaved changes</span>
+              <span class="sk-status-pill sk-status-pill--warn">{{i18n "sysaru_kit.admin.broadcast.unsaved"}}</span>
             {{/if}}
           </div>
         {{/if}}

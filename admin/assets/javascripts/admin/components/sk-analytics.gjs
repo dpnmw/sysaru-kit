@@ -2,10 +2,12 @@ import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { eq } from "discourse/truth-helpers";
+import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
 
 const fmt = (n) => (typeof n === "number" ? n.toLocaleString() : "0");
-const mins = (n) => (typeof n === "number" ? `${n}m` : "No data");
+const mins = (n) =>
+  typeof n === "number" ? `${n}m` : i18n("sysaru_kit.admin.analytics.no_data");
 
 // Analytics tab. Totals across a 7, 30 or 90 day range, read from
 // sk_broadcasts and sk_schedules. Room names appear; member names and stream
@@ -25,7 +27,7 @@ export default class SkAnalytics extends Component {
       </:icon>
       <:content>
         <div class="sk-an-toolbar">
-          <div class="sk-an-range" role="group" aria-label="Date range">
+          <div class="sk-an-range" role="group" aria-label={{i18n "sysaru_kit.admin.analytics.range_label"}}>
             {{#each @controller.ranges as |days|}}
               <button
                 type="button"
@@ -33,7 +35,7 @@ export default class SkAnalytics extends Component {
                 aria-pressed={{if (eq days @controller.days) "true" "false"}}
                 disabled={{@controller.isLoading}}
                 {{on "click" (fn @controller.setRange days)}}
-              >{{days}} days</button>
+              >{{i18n "sysaru_kit.admin.analytics.range_days" count=days}}</button>
             {{/each}}
           </div>
           {{#if @controller.historyNote}}
@@ -44,44 +46,43 @@ export default class SkAnalytics extends Component {
         {{! At a Glance }}
         <div class="sk-pcard sk-pcard--settings">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">At a Glance</h3>
-            <p class="sk-pcard__desc">Rooms sent live to RTMP destinations
-              through LiveKit egress.</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.analytics.glance_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.analytics.glance_desc"}}</p>
             <div class="sk-an-tiles">
               <div class="sk-an-tile">
-                <span class="sk-an-tile__label">Broadcasts</span>
+                <span class="sk-an-tile__label">{{i18n "sysaru_kit.admin.analytics.broadcasts"}}</span>
                 <span class="sk-an-tile__value">{{fmt
                     @controller.glance.broadcasts
                   }}</span>
-                <span class="sk-an-tile__detail">Started in the last
-                  {{@controller.days}}
-                  days</span>
+                <span class="sk-an-tile__detail">{{i18n
+                    "sysaru_kit.admin.analytics.broadcasts_detail"
+                    count=@controller.days
+                  }}</span>
               </div>
               <div class="sk-an-tile">
-                <span class="sk-an-tile__label">Hours live</span>
+                <span class="sk-an-tile__label">{{i18n "sysaru_kit.admin.analytics.hours_live"}}</span>
                 <span class="sk-an-tile__value">{{fmt
                     @controller.glance.hours_live
                   }}</span>
-                <span class="sk-an-tile__detail">Egress time inside this range</span>
+                <span class="sk-an-tile__detail">{{i18n "sysaru_kit.admin.analytics.hours_live_detail"}}</span>
               </div>
               <div class="sk-an-tile">
-                <span class="sk-an-tile__label">Live now</span>
+                <span class="sk-an-tile__label">{{i18n "sysaru_kit.admin.analytics.live_now"}}</span>
                 <span class="sk-an-tile__value">{{fmt
                     @controller.glance.live_now
                   }}</span>
-                <span class="sk-an-tile__detail">Rooms streaming right now</span>
+                <span class="sk-an-tile__detail">{{i18n "sysaru_kit.admin.analytics.live_now_detail"}}</span>
               </div>
               <div class="sk-an-tile">
-                <span class="sk-an-tile__label">Failure rate</span>
+                <span class="sk-an-tile__label">{{i18n "sysaru_kit.admin.analytics.failure_rate"}}</span>
                 <span
                   class="sk-an-tile__value"
                 >{{@controller.failurePercent}}</span>
-                <span class="sk-an-tile__detail">{{fmt
-                    @controller.glance.failed
-                  }}
-                  of
-                  {{fmt @controller.glance.ended}}
-                  ended broadcasts</span>
+                <span class="sk-an-tile__detail">{{i18n
+                    "sysaru_kit.admin.analytics.failure_rate_detail"
+                    count=(fmt @controller.glance.failed)
+                    total=(fmt @controller.glance.ended)
+                  }}</span>
               </div>
             </div>
           </div>
@@ -90,48 +91,49 @@ export default class SkAnalytics extends Component {
         {{! Broadcast Activity }}
         <div class="sk-pcard sk-pcard--community">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">Broadcast Activity</h3>
-            <p class="sk-pcard__desc">Broadcasts and live time day by day, in
-              the forum time zone ({{@controller.report.time_zone}}).</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.analytics.activity_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n
+                "sysaru_kit.admin.analytics.activity_desc"
+                zone=@controller.report.time_zone
+              }}</p>
             <div class="sk-an-two">
               <div class="sk-an-chart">
-                <span class="sk-an-sub">Broadcasts per day</span>
-                <span class="sk-an-subdesc">Counted on the day each one started</span>
+                <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.per_day"}}</span>
+                <span class="sk-an-subdesc">{{i18n "sysaru_kit.admin.analytics.per_day_detail"}}</span>
                 {{#if @controller.hasActivity}}
                   {{@controller.broadcastsChart}}
                 {{else}}
-                  <p class="sk-an-empty">No broadcasts in this range.</p>
+                  <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.none_in_range"}}</p>
                 {{/if}}
               </div>
               <div class="sk-an-chart">
-                <span class="sk-an-sub">Hours live per day</span>
-                <span class="sk-an-subdesc">A broadcast that crosses midnight
-                  counts toward both days</span>
+                <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.hours_per_day"}}</span>
+                <span class="sk-an-subdesc">{{i18n "sysaru_kit.admin.analytics.hours_per_day_detail"}}</span>
                 {{#if @controller.hasActivity}}
                   {{@controller.hoursChart}}
                 {{else}}
-                  <p class="sk-an-empty">No broadcasts in this range.</p>
+                  <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.none_in_range"}}</p>
                 {{/if}}
               </div>
             </div>
             <div class="sk-an-two sk-an-two--spaced">
               <div>
                 <div class="sk-an-kv">
-                  <span>Average length</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.average_length"}}</span>
                   <span>{{mins @controller.activity.average_minutes}}</span>
                 </div>
                 <div class="sk-an-kv">
-                  <span>Longest broadcast</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.longest"}}</span>
                   <span>{{mins @controller.activity.longest_minutes}}</span>
                 </div>
               </div>
               <div>
                 <div class="sk-an-kv">
-                  <span>Rooms that went live</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.rooms_live"}}</span>
                   <span>{{fmt @controller.activity.rooms_used}}</span>
                 </div>
                 <div class="sk-an-kv">
-                  <span>Different hosts</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.different_hosts"}}</span>
                   <span>{{fmt @controller.activity.hosts}}</span>
                 </div>
               </div>
@@ -142,15 +144,15 @@ export default class SkAnalytics extends Component {
         {{! Destinations }}
         <div class="sk-pcard sk-pcard--support">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">Destinations</h3>
-            <p class="sk-pcard__desc">Where broadcasts were sent, read from the
-              ingest address of each destination. A broadcast sent to several
-              platforms counts toward each of them.</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.analytics.destinations_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.analytics.destinations_desc"}}</p>
             <div class="sk-an-two">
               <div>
-                <span class="sk-an-sub">By platform</span>
-                <span class="sk-an-subdesc">{{fmt @controller.multiDestination}}
-                  broadcasts went to more than one platform</span>
+                <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.by_platform"}}</span>
+                <span class="sk-an-subdesc">{{i18n
+                    "sysaru_kit.admin.analytics.by_platform_detail"
+                    count=(fmt @controller.multiDestination)
+                  }}</span>
                 {{#if @controller.destinationRows.length}}
                   <div class="sk-an-rows">
                     {{#each @controller.destinationRows as |row|}}
@@ -168,12 +170,12 @@ export default class SkAnalytics extends Component {
                     {{/each}}
                   </div>
                 {{else}}
-                  <p class="sk-an-empty">No destinations used in this range.</p>
+                  <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.no_destinations"}}</p>
                 {{/if}}
               </div>
               <div>
-                <span class="sk-an-sub">By layout</span>
-                <span class="sk-an-subdesc">Layout each broadcast started with</span>
+                <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.by_layout"}}</span>
+                <span class="sk-an-subdesc">{{i18n "sysaru_kit.admin.analytics.by_layout_detail"}}</span>
                 {{#if @controller.hasLayouts}}
                   <div class="sk-an-rows">
                     {{#each @controller.layoutRows as |row|}}
@@ -188,7 +190,7 @@ export default class SkAnalytics extends Component {
                     {{/each}}
                   </div>
                 {{else}}
-                  <p class="sk-an-empty">No broadcasts in this range.</p>
+                  <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.none_in_range"}}</p>
                 {{/if}}
               </div>
             </div>
@@ -198,18 +200,17 @@ export default class SkAnalytics extends Component {
         {{! Rooms }}
         <div class="sk-pcard sk-pcard--settings">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">Rooms</h3>
-            <p class="sk-pcard__desc">Up to ten rooms ranked by hours live in
-              this range. Call rooms are never named.</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.analytics.rooms_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.analytics.rooms_desc"}}</p>
             {{#if @controller.roomRows.length}}
               <div class="sk-an-table-wrap">
                 <table class="sk-an-table">
                   <thead>
                     <tr>
-                      <th>Room</th>
-                      <th>Broadcasts</th>
-                      <th>Hours</th>
-                      <th>Failed</th>
+                      <th>{{i18n "sysaru_kit.admin.analytics.col_room"}}</th>
+                      <th>{{i18n "sysaru_kit.admin.analytics.broadcasts"}}</th>
+                      <th>{{i18n "sysaru_kit.admin.analytics.col_hours"}}</th>
+                      <th>{{i18n "sysaru_kit.admin.analytics.col_failed"}}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -221,7 +222,7 @@ export default class SkAnalytics extends Component {
                           >{{room.name}}{{#if room.live}}
                               <span
                                 class="sk-status-pill sk-status-pill--ok"
-                              >Live</span>{{/if}}</span>
+                              >{{i18n "sysaru_kit.admin.analytics.col_live"}}</span>{{/if}}</span>
                           <span class="sk-an-hrow__track"><span
                               class="sk-an-hrow__fill sk-an-hrow__fill--rooms"
                               style={{room.style}}
@@ -236,7 +237,7 @@ export default class SkAnalytics extends Component {
                 </table>
               </div>
             {{else}}
-              <p class="sk-an-empty">No room went live in this range.</p>
+              <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.no_rooms_live"}}</p>
             {{/if}}
           </div>
         </div>
@@ -244,19 +245,16 @@ export default class SkAnalytics extends Component {
         {{! Schedules }}
         <div class="sk-pcard sk-pcard--community">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">Schedules</h3>
-            <p class="sk-pcard__desc">Planned starts drive the countdown on the
-              broadcast page and never start anything by themselves. Each room
-              keeps only its latest plan, so an earlier plan that was replaced
-              is not counted.</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.analytics.schedules_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.analytics.schedules_desc"}}</p>
             <div class="sk-an-two">
               <div>
                 <div class="sk-an-kv">
-                  <span>Planned starts in this range</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.planned_starts"}}</span>
                   <span>{{fmt @controller.schedules.planned}}</span>
                 </div>
                 <div class="sk-an-kv">
-                  <span>Upcoming planned starts</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.upcoming"}}</span>
                   <span>{{fmt @controller.schedules.upcoming}}</span>
                 </div>
                 <div class="sk-an-ring">
@@ -275,18 +273,17 @@ export default class SkAnalytics extends Component {
                     <span
                       class="sk-an-ring__value"
                     >{{@controller.onTimePercent}}</span>
-                    <span class="sk-an-subdesc">went live on time,
-                      {{fmt @controller.schedules.on_time}}
-                      of
-                      {{fmt @controller.schedules.planned}}
-                      started within an hour of the planned time</span>
+                    <span class="sk-an-subdesc">{{i18n
+                        "sysaru_kit.admin.analytics.on_time"
+                        done=(fmt @controller.schedules.on_time)
+                        total=(fmt @controller.schedules.planned)
+                      }}</span>
                   </div>
                 </div>
               </div>
               <div>
-                <span class="sk-an-sub">Next up</span>
-                <span class="sk-an-subdesc">The soonest planned starts, in your
-                  local time</span>
+                <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.next_up"}}</span>
+                <span class="sk-an-subdesc">{{i18n "sysaru_kit.admin.analytics.next_up_detail"}}</span>
                 {{#if @controller.upcomingRows.length}}
                   {{#each @controller.upcomingRows as |row|}}
                     <div class="sk-an-kv">
@@ -295,7 +292,7 @@ export default class SkAnalytics extends Component {
                     </div>
                   {{/each}}
                 {{else}}
-                  <p class="sk-an-empty">Nothing is scheduled.</p>
+                  <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.nothing_scheduled"}}</p>
                 {{/if}}
               </div>
             </div>
@@ -305,27 +302,25 @@ export default class SkAnalytics extends Component {
         {{! Reliability }}
         <div class="sk-pcard sk-pcard--support">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">Reliability</h3>
-            <p class="sk-pcard__desc">How broadcasts in this range ended.
-              Anything other than a host pressing stop or LiveKit completing
-              the egress counts as a failure. A room deleted while live counts
-              as aborted.</p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.analytics.reliability_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.analytics.reliability_desc"}}</p>
             <div class="sk-an-two">
               <div>
                 <div class="sk-an-kv">
-                  <span>Failed broadcasts</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.failed_broadcasts"}}</span>
                   <span>{{fmt @controller.reliability.failed}}</span>
                 </div>
                 <div class="sk-an-kv">
-                  <span>Failed before egress started</span>
+                  <span>{{i18n "sysaru_kit.admin.analytics.failed_before_egress"}}</span>
                   <span>{{fmt @controller.reliability.start_failures}}</span>
                 </div>
                 {{#if @controller.reliability.top_error}}
                   <div class="sk-an-error">
-                    <span class="sk-an-sub">Most common error</span>
-                    <span class="sk-an-subdesc">Seen
-                      {{fmt @controller.reliability.top_error.count}}
-                      times. Addresses and ids are hidden.</span>
+                    <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.common_error"}}</span>
+                    <span class="sk-an-subdesc">{{i18n
+                        "sysaru_kit.admin.analytics.common_error_detail"
+                        count=(fmt @controller.reliability.top_error.count)
+                      }}</span>
                     <code
                       class="sk-an-error__text"
                     >{{@controller.reliability.top_error.message}}</code>
@@ -333,8 +328,8 @@ export default class SkAnalytics extends Component {
                 {{/if}}
               </div>
               <div>
-                <span class="sk-an-sub">How broadcasts ended</span>
-                <span class="sk-an-subdesc">Broadcasts started in this range</span>
+                <span class="sk-an-sub">{{i18n "sysaru_kit.admin.analytics.how_ended"}}</span>
+                <span class="sk-an-subdesc">{{i18n "sysaru_kit.admin.analytics.how_ended_detail"}}</span>
                 {{#if @controller.reasonRows.length}}
                   <div class="sk-an-rows">
                     {{#each @controller.reasonRows as |row|}}
@@ -349,7 +344,7 @@ export default class SkAnalytics extends Component {
                     {{/each}}
                   </div>
                 {{else}}
-                  <p class="sk-an-empty">No broadcasts in this range.</p>
+                  <p class="sk-an-empty">{{i18n "sysaru_kit.admin.analytics.none_in_range"}}</p>
                 {{/if}}
               </div>
             </div>

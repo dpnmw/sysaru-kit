@@ -33,10 +33,10 @@ module SysaruKit
       if response.status == 200
         { ok: true, latency_ms: latency, data: JSON.parse(response.body) }
       else
-        { ok: false, latency_ms: latency, error: "HTTP #{response.status}" }
+        { ok: false, latency_ms: latency, error: I18n.t("sysaru_kit.errors.http_status", status: response.status) }
       end
     rescue FinalDestination::SSRFDetector::DisallowedIpError
-      { ok: false, error: "The LiveKit URL resolves to an address this server is not allowed to reach" }
+      { ok: false, error: I18n.t("sysaru_kit.errors.blocked_address") }
     rescue StandardError => e
       { ok: false, error: "#{e.class}: #{e.message}" }
     end

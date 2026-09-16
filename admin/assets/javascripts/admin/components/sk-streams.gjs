@@ -6,6 +6,7 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { eq } from "truth-helpers";
 import { ajax } from "discourse/lib/ajax";
+import { i18n } from "discourse-i18n";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import SkPageLayout from "./sk-page-layout";
 import SkToggle from "./sk-toggle";
@@ -13,35 +14,35 @@ import SkToggle from "./sk-toggle";
 const BASE = "/admin/plugins/sysaru-kit/streams";
 
 const PLATFORMS = [
-  { key: "youtube", label: "YouTube", hint: "Stream key from YouTube Studio", keyed: true },
-  { key: "facebook", label: "Facebook", hint: "Stream key from Live Producer", keyed: true },
-  { key: "twitch", label: "Twitch", hint: "Primary stream key", keyed: true },
-  { key: "kick", label: "Kick", hint: "Stream key from creator settings", keyed: true },
-  { key: "custom", label: "Custom RTMP", hint: "Full rtmp:// or rtmps:// URL including the key", keyed: false },
+  { key: "youtube", keyed: true },
+  { key: "facebook", keyed: true },
+  { key: "twitch", keyed: true },
+  { key: "kick", keyed: true },
+  { key: "custom", keyed: false },
 ];
 
 // Broadcast quality belongs to the stream it encodes: a 1080p landscape feed
 // and a portrait feed should not share one global setting. Defaults come
 // from the server; switching layout carries the standard dimensions along.
 const ENCODE_FIELDS = [
-  { key: "width", title: "Width", desc: "Output width, e.g. 1920 for 1080p" },
-  { key: "height", title: "Height", desc: "Output height, e.g. 1080" },
-  { key: "framerate", title: "Framerate", desc: "Frames per second (15 to 60)" },
-  { key: "video_bitrate", title: "Video Bitrate (kbps)", desc: "About 4500 for 720p30, 6000 for 1080p30" },
-  { key: "audio_bitrate", title: "Audio Bitrate (kbps)", desc: "64 to 320" },
+  { key: "width" },
+  { key: "height" },
+  { key: "framerate" },
+  { key: "video_bitrate" },
+  { key: "audio_bitrate" },
 ];
 
 const LANDSCAPE_DIMS = { width: 1280, height: 720 };
 const VERTICAL_DIMS = { width: 1080, height: 1920 };
 
-const END_REASONS = {
-  stopped: "Stopped",
-  completed: "Completed",
-  failed: "Failed",
-  aborted: "Aborted",
-  limit_reached: "Limit reached",
-  lost: "Lost",
-};
+const END_REASONS = [
+  "stopped",
+  "completed",
+  "failed",
+  "aborted",
+  "limit_reached",
+  "lost",
+];
 
 // Streams tab: a LIST of rooms; each row's Edit opens a per-room subscreen
 // (back link + settings card + save bar) where the stream values live. Save
@@ -60,8 +61,31 @@ export default class SkStreams extends Component {
   @tracked scheduleAt = "";
 
   layouts = ["speaker", "grid", "vertical"];
-  platforms = PLATFORMS;
-  encodeFields = ENCODE_FIELDS;
+
+  // Labels resolve at render. These constants are evaluated when the file is
+  // imported, which can be before the locale is loaded.
+  get layoutOptions() {
+    return this.layouts.map((value) => ({
+      value,
+      label: i18n(`sysaru_kit.admin.streams.layouts.${value}`),
+    }));
+  }
+
+  get platforms() {
+    return PLATFORMS.map((p) => ({
+      ...p,
+      label: i18n(`sysaru_kit.admin.streams.platforms.${p.key}.label`),
+      hint: i18n(`sysaru_kit.admin.streams.platforms.${p.key}.hint`),
+    }));
+  }
+
+  get encodeFields() {
+    return ENCODE_FIELDS.map((f) => ({
+      ...f,
+      title: i18n(`sysaru_kit.admin.streams.encode.${f.key}.title`),
+      desc: i18n(`sysaru_kit.admin.streams.encode.${f.key}.desc`),
+    }));
+  }
 
   constructor() {
     super(...arguments);
@@ -130,9 +154,9 @@ export default class SkStreams extends Component {
 
   destinationPlaceholder = (room, platform) => {
     if (this.destinationSaved(room, platform)) {
-      return "Saved. Type to replace";
+      return i18n("sysaru_kit.admin.streams.key_saved");
     }
-    return platform.keyed ? "Stream key" : "rtmp://host/app/key";
+    return platform.keyed ? i18n("sysaru_kit.admin.streams.stream_key") : "rtmp://host/app/key";
   };
 
   formatDate = (iso) => (iso ? new Date(iso).toLocaleString() : "");
@@ -146,7 +170,10 @@ export default class SkStreams extends Component {
     return m ? `${m}m ${s}s` : `${s}s`;
   };
 
-  endReason = (h) => END_REASONS[h.end_reason] || h.end_reason || "";
+  endReason = (h) =>
+    END_REASONS.includes(h.end_reason)
+      ? i18n(`sysaru_kit.admin.streams.end_reasons.${h.end_reason}`)
+      : h.end_reason || "";
 
   #setEdit(room, platformKey, patch) {
     const roomEdits = { ...(this.edits[room.id] || {}) };
@@ -340,9 +367,7 @@ export default class SkStreams extends Component {
       <:content>
         {{#if this.loaded}}
           {{#if this.notConfigured}}
-            <div class="sk-notice sk-notice--warn">LiveKit is not configured.
-              Set the Discourse Voice LiveKit URL, key and secret before going
-              live.</div>
+            <div class="sk-notice sk-notice--warn">{{i18n "sysaru_kit.admin.streams.not_configured"}}</div>
           {{/if}}
 
           {{#if this.editingRoom}}
@@ -351,65 +376,67 @@ export default class SkStreams extends Component {
                 class="sk-subscreen__back"
                 type="button"
                 {{on "click" this.closeEdit}}
-              >← Back to Streams</button>
+              >←&nbsp;{{i18n "sysaru_kit.admin.streams.back"}}</button>
 
               <div class="sk-pcard sk-pcard--settings">
                 <div class="sk-pcard__body">
                   <h3 class="sk-pcard__heading">
                     {{room.name}}
                     {{#if room.live}}
-                      <span class="sk-stream-live">● ON AIR ({{room.layout}})</span>
+                      <span class="sk-stream-live">●&nbsp;{{i18n "sysaru_kit.admin.streams.on_air" layout=room.layout}}</span>
                     {{/if}}
                     {{#if room.recording}}
-                      <span class="sk-status-pill sk-status-pill--bad">REC</span>
+                      <span class="sk-status-pill sk-status-pill--bad">{{i18n "sysaru_kit.admin.streams.rec"}}</span>
                     {{/if}}
                   </h3>
-                  <p class="sk-pcard__desc">{{room.participants}}
-                    in the room ·
-                    {{room.room_type}}
-                    room ·
+                  <p class="sk-pcard__desc">{{i18n
+                      "sysaru_kit.admin.streams.participants"
+                      count=room.participants
+                    }}
+                    ·
+                    {{i18n "sysaru_kit.admin.streams.room_type" type=room.room_type}}
+                    ·
                     <a
                       href={{this.previewUrl room (this.layoutFor room)}}
                       target="_blank"
                       rel="noopener noreferrer"
-                    >preview broadcast page</a></p>
+                    >{{i18n "sysaru_kit.admin.streams.preview_link"}}</a></p>
 
                   {{#if (this.isMeshPinned room)}}
-                    <p class="sk-notice sk-notice--warn">The current session is
-                      running on mesh, so audio cannot reach the broadcast.
-                      Participants must leave and rejoin to move onto LiveKit.
-                      Going live enforces LiveKit for all future sessions
-                      automatically.</p>
+                    <p class="sk-notice sk-notice--warn">{{i18n "sysaru_kit.admin.streams.mesh_notice"}}</p>
                   {{/if}}
 
                   {{#if room.live}}
-                    <p class="sk-pcard__desc">Started
-                      {{this.formatDate room.started_at}}
-                      {{#if room.started_by}}by @{{room.started_by}}{{/if}}</p>
+                    <p class="sk-pcard__desc">{{i18n
+                      "sysaru_kit.admin.streams.started"
+                      date=(this.formatDate room.started_at)
+                    }}
+                      {{#if room.started_by}}{{i18n
+                          "sysaru_kit.admin.streams.started_by"
+                          username=room.started_by
+                        }}{{/if}}</p>
                     <div class="sk-links__actions">
-                      {{#each this.layouts as |l|}}
+                      {{#each this.layoutOptions as |l|}}
                         <button
                           type="button"
                           class="btn btn-small
-                            {{if (eq room.layout l) 'btn-primary' 'btn-default'}}"
+                            {{if (eq room.layout l.value) 'btn-primary' 'btn-default'}}"
                           disabled={{eq this.busyId room.id}}
-                          {{on "click" (fn this.switchLayout room l)}}
-                        >{{l}}</button>
+                          {{on "click" (fn this.switchLayout room l.value)}}
+                        >{{l.label}}</button>
                       {{/each}}
                       <button
                         type="button"
                         class="btn btn-danger btn-small"
                         disabled={{eq this.busyId room.id}}
                         {{on "click" (fn this.stop room)}}
-                      >Stop Stream</button>
+                      >{{i18n "sysaru_kit.admin.streams.stop_stream"}}</button>
                     </div>
                   {{else}}
                     <div class="sk-prow">
                       <div class="sk-prow__label">
-                        <span class="sk-prow__title">Destinations</span>
-                        <span class="sk-prow__desc">Every enabled destination
-                          receives the stream. Keys are stored server side and
-                          never shown again.</span>
+                        <span class="sk-prow__title">{{i18n "sysaru_kit.admin.streams.destinations_title"}}</span>
+                        <span class="sk-prow__desc">{{i18n "sysaru_kit.admin.streams.destinations_desc"}}</span>
                       </div>
                     </div>
                     {{#each this.platforms as |platform|}}
@@ -421,7 +448,7 @@ export default class SkStreams extends Component {
                         <div class="sk-dest__body">
                           <span class="sk-dest__label">{{platform.label}}
                             {{#if (this.destinationSaved room platform)}}
-                              <span class="sk-status-pill sk-status-pill--ok">saved</span>
+                              <span class="sk-status-pill sk-status-pill--ok">{{i18n "sysaru_kit.admin.streams.saved"}}</span>
                             {{/if}}
                           </span>
                           <input
@@ -439,31 +466,30 @@ export default class SkStreams extends Component {
 
                     <div class="sk-prow">
                       <div class="sk-prow__label">
-                        <span class="sk-prow__title">Layout</span>
-                        <span class="sk-prow__desc">Vertical targets portrait
-                          platforms (1080×1920). Can be switched while live.</span>
+                        <span class="sk-prow__title">{{i18n "sysaru_kit.admin.streams.layout_title"}}</span>
+                        <span class="sk-prow__desc">{{i18n "sysaru_kit.admin.streams.layout_desc"}}</span>
                       </div>
                       <div class="sk-prow__control">
-                        {{#each this.layouts as |l|}}
+                        {{#each this.layoutOptions as |l|}}
                           <label class="sk-layout-pick">
                             <input
                               type="radio"
                               name="sk-layout-{{room.id}}"
-                              checked={{this.isLayoutFor room l}}
-                              {{on "change" (fn this.setLayout room l)}}
+                              checked={{this.isLayoutFor room l.value}}
+                              {{on "change" (fn this.setLayout room l.value)}}
                             />
-                            <span>{{l}}</span>
+                            <span>{{l.label}}</span>
                           </label>
                         {{/each}}
                       </div>
                     </div>
                     <div class="sk-prow">
                       <div class="sk-prow__label">
-                        <span class="sk-prow__title">Scheduled Start</span>
+                        <span class="sk-prow__title">{{i18n "sysaru_kit.admin.streams.scheduled_title"}}</span>
                         <span class="sk-prow__desc">{{if
                             room.scheduled_at
                             (this.formatDate room.scheduled_at)
-                            "Optional. The broadcast page shows a countdown until this time"
+                            (i18n "sysaru_kit.admin.streams.scheduled_desc")
                           }}</span>
                       </div>
                       <div class="sk-prow__control">
@@ -478,7 +504,7 @@ export default class SkStreams extends Component {
                             type="button"
                             class="btn btn-default btn-small"
                             {{on "click" (fn this.clearSchedule room)}}
-                          >Clear</button>
+                          >{{i18n "sysaru_kit.admin.streams.clear"}}</button>
                         {{/if}}
                       </div>
                     </div>
@@ -488,13 +514,17 @@ export default class SkStreams extends Component {
                         class="btn btn-primary"
                         disabled={{this.saving}}
                         {{on "click" (fn this.save room)}}
-                      >{{if this.saving "Saving…" "Save"}}</button>
+                      >{{if this.saving (i18n "sysaru_kit.admin.streams.saving") (i18n "sysaru_kit.admin.streams.save")}}</button>
                       <button
                         type="button"
                         class="btn btn-danger"
                         disabled={{eq this.busyId room.id}}
                         {{on "click" (fn this.start room)}}
-                      >{{if (eq this.busyId room.id) "Starting…" "Go Live"}}</button>
+                      >{{if
+                          (eq this.busyId room.id)
+                          (i18n "sysaru_kit.admin.streams.starting")
+                          (i18n "sysaru_kit.admin.streams.go_live")
+                        }}</button>
                     </div>
                   {{/if}}
                 </div>
@@ -503,11 +533,8 @@ export default class SkStreams extends Component {
               {{#unless room.live}}
                 <div class="sk-pcard sk-pcard--support">
                   <div class="sk-pcard__body">
-                    <h3 class="sk-pcard__heading">Broadcast Quality</h3>
-                    <p class="sk-pcard__desc">Applies to this room's next
-                      stream start. A running stream keeps the encode it began
-                      with. Higher resolution costs more egress CPU. Saved
-                      together with the destinations above.</p>
+                    <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.streams.quality_title"}}</h3>
+                    <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.streams.quality_desc"}}</p>
                     {{#each this.encodeFields as |f|}}
                       <div class="sk-prow">
                         <div class="sk-prow__label">
@@ -530,7 +557,7 @@ export default class SkStreams extends Component {
               {{#if room.history.length}}
                 <div class="sk-pcard sk-pcard--settings">
                   <div class="sk-pcard__body">
-                    <h3 class="sk-pcard__heading">Recent Broadcasts</h3>
+                    <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.streams.history_title"}}</h3>
                     <div class="sk-history">
                       {{#each room.history as |h|}}
                         <div class="sk-history__row">
@@ -552,7 +579,7 @@ export default class SkStreams extends Component {
           {{else}}
             <div class="sk-pcard sk-pcard--settings">
               <div class="sk-pcard__body">
-                <h3 class="sk-pcard__heading">Voice Rooms</h3>
+                <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.streams.rooms_title"}}</h3>
                 <div class="sk-stream-list">
                   {{#each this.rooms as |room|}}
                     <div class="sk-stream-item">
@@ -560,24 +587,24 @@ export default class SkStreams extends Component {
                         <span class="sk-stream-item__name">
                           {{room.name}}
                           {{#if room.live}}
-                            <span class="sk-stream-live">● ON AIR ({{room.layout}})</span>
+                            <span class="sk-stream-live">●&nbsp;{{i18n "sysaru_kit.admin.streams.on_air" layout=room.layout}}</span>
                           {{else if room.participants}}
-                            <span class="sk-status-pill sk-status-pill--ok">Room live</span>
+                            <span class="sk-status-pill sk-status-pill--ok">{{i18n "sysaru_kit.admin.streams.room_live"}}</span>
                           {{/if}}
                         </span>
                         <span class="sk-stream-item__meta">
-                          {{room.participants}} in the room
+                          {{i18n "sysaru_kit.admin.streams.participants" count=room.participants}}
                           {{#if room.scheduled_at}}
-                            · scheduled {{this.formatDate room.scheduled_at}}
+                            · {{i18n "sysaru_kit.admin.streams.scheduled_meta" date=(this.formatDate room.scheduled_at)}}
                           {{/if}}
                           {{#if (this.savedDestinations room)}}
-                            · {{this.savedDestinations room}} destination(s) saved
+                            · {{i18n "sysaru_kit.admin.streams.destinations_meta" count=(this.savedDestinations room)}}
                           {{/if}}
                           {{#if (this.qualitySummary room)}}
                             · {{this.qualitySummary room}}
                           {{/if}}
                           {{#unless room.broadcastable}}
-                            · not on LiveKit yet
+                            · {{i18n "sysaru_kit.admin.streams.not_livekit"}}
                           {{/unless}}
                         </span>
                       </div>
@@ -588,19 +615,17 @@ export default class SkStreams extends Component {
                             class="btn btn-danger btn-small"
                             disabled={{eq this.busyId room.id}}
                             {{on "click" (fn this.stop room)}}
-                          >Stop</button>
+                          >{{i18n "sysaru_kit.admin.streams.stop"}}</button>
                         {{/if}}
                         <button
                           type="button"
                           class="btn btn-default btn-small"
                           {{on "click" (fn this.openEdit room)}}
-                        >Edit</button>
+                        >{{i18n "sysaru_kit.admin.streams.edit"}}</button>
                       </div>
                     </div>
                   {{else}}
-                    <p class="sk-pcard__desc">No Discourse Voice rooms found.
-                      Create a room in Voice first. It will appear here ready
-                      to broadcast.</p>
+                    <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.streams.empty"}}</p>
                   {{/each}}
                 </div>
               </div>

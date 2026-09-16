@@ -1,4 +1,5 @@
 import Component from "@glimmer/component";
+import { trustHTML } from "@ember/template";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
@@ -7,6 +8,7 @@ import { service } from "@ember/service";
 import { eq } from "truth-helpers";
 import DButton from "discourse/components/d-button";
 import { ajax } from "discourse/lib/ajax";
+import { i18n } from "discourse-i18n";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import SkPageLayout from "./sk-page-layout";
 
@@ -80,14 +82,12 @@ export default class SkCapture extends Component {
 
   connectedLabel = (room) => {
     if (room.connected === null || room.connected === undefined) {
-      return "Connection unknown";
+      return i18n("sysaru_kit.admin.capture.connection_unknown");
     }
     if (room.connected === 0) {
-      return "Nothing connected";
+      return i18n("sysaru_kit.admin.capture.nothing_connected");
     }
-    return room.connected === 1
-      ? "1 capture connected"
-      : `${room.connected} captures connected`;
+    return i18n("sysaru_kit.admin.capture.connected", { count: room.connected });
   };
 
   connectedState = (room) => {
@@ -113,14 +113,14 @@ export default class SkCapture extends Component {
       return;
     }
     const name = window.prompt(
-      `Name this capture key for ${room.name}, so you know whose it is when you revoke it.`,
+      i18n("sysaru_kit.admin.capture.prompt_name", { room: room.name }),
       "OBS"
     );
     if (name === null) {
       return;
     }
     const days = window.prompt(
-      "Expire it after how many days? Leave blank to never expire.",
+      i18n("sysaru_kit.admin.capture.prompt_expiry"),
       ""
     );
     if (days === null) {
@@ -135,7 +135,7 @@ export default class SkCapture extends Component {
       });
       await this.load();
       this.toasts.success({
-        data: { message: "Capture key created" },
+        data: { message: i18n("sysaru_kit.admin.capture.key_created") },
         duration: 3000,
       });
     } catch (e) {
@@ -148,9 +148,8 @@ export default class SkCapture extends Component {
   @action
   revoke(room, key) {
     this.dialog.deleteConfirm({
-      title: `Revoke ${key.name}?`,
-      message:
-        "Its URL stops working at once, including a capture that is on air right now. Other keys for this room keep working.",
+      title: i18n("sysaru_kit.admin.capture.revoke_title", { name: key.name }),
+      message: i18n("sysaru_kit.admin.capture.revoke_message"),
       didConfirm: async () => {
         try {
           await ajax(`${BASE}/${room.id}/${key.id}.json`, { type: "DELETE" });
@@ -167,12 +166,12 @@ export default class SkCapture extends Component {
     try {
       await navigator.clipboard.writeText(this.urlFor(key));
       this.toasts.success({
-        data: { message: "Capture URL copied" },
+        data: { message: i18n("sysaru_kit.admin.capture.url_copied") },
         duration: 2000,
       });
     } catch {
       this.toasts.error({
-        data: { message: "Could not copy. Select the URL and copy it." },
+        data: { message: i18n("sysaru_kit.admin.capture.copy_failed") },
         duration: 4000,
       });
     }
@@ -196,45 +195,22 @@ export default class SkCapture extends Component {
 
         <div class="sk-pcard sk-pcard--settings">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">How this works</h3>
-            <p class="sk-pcard__desc">
-              The broadcast page is a normal LiveKit viewer: it subscribes to
-              the room, renders your layout and branding, and publishes
-              nothing. Give that page to a switcher on your own machine and it
-              encodes the stream, instead of LiveKit's egress which is billed
-              as transcode minutes on top of the connection. The conversation
-              still runs on LiveKit; only the encoding moves.
-            </p>
+            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.capture.how_title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.capture.how_description"}}</p>
             <ol class="sk-steps">
-              <li>Add a capture key to a room below and copy its URL.</li>
-              <li>
-                In OBS, add a
-                <strong>Browser</strong>
-                source and paste it. Use 1920 by 1080 for the speaker and grid
-                layouts, or 1080 by 1920 for vertical.
-              </li>
-              <li>
-                Tick
-                <strong>Control audio via OBS</strong>
-                on that source, or you will see the room and hear nothing.
-              </li>
-              <li>
-                Add more sources for the other scenes, stack them, and stream
-                to any RTMP destination OBS supports.
-              </li>
+              <li>{{i18n "sysaru_kit.admin.capture.step_key"}}</li>
+              <li>{{trustHTML (i18n "sysaru_kit.admin.capture.step_browser")}}</li>
+              <li>{{trustHTML (i18n "sysaru_kit.admin.capture.step_audio")}}</li>
+              <li>{{i18n "sysaru_kit.admin.capture.step_scenes"}}</li>
             </ol>
-            <p class="sk-pcard__desc">
-              vMix, Wirecast, XSplit, Ecamm Live and mimoLive take a web page
-              the same way; the input is called a Web Browser or Web Page
-              source. Anything that renders a URL and encodes will work.
-            </p>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.capture.other_switchers"}}</p>
           </div>
         </div>
 
         <div class="sk-pcard sk-pcard--community">
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading">
-              Rooms
+              {{i18n "sysaru_kit.admin.capture.rooms_title"}}
               <span class="sk-capture__pickers">
                 <select {{on "change" this.setScene}}>
                   {{#each this.scenes as |s|}}
@@ -271,16 +247,16 @@ export default class SkCapture extends Component {
                     <div class="sk-prow__title">
                       {{room.name}}
                       {{#if room.live}}
-                        <span class="sk-capture__tag">On air</span>
+                        <span class="sk-capture__tag">{{i18n "sysaru_kit.admin.capture.tag_on_air"}}</span>
                       {{/if}}
                       {{#unless room.livekit}}
                         <span
                           class="sk-capture__tag sk-capture__tag--dead"
-                        >Not on LiveKit</span>
+                        >{{i18n "sysaru_kit.admin.capture.tag_not_livekit"}}</span>
                       {{else if (eq room.transport "mesh")}}
                         <span
                           class="sk-capture__tag sk-capture__tag--dead"
-                        >Pinned to mesh</span>
+                        >{{i18n "sysaru_kit.admin.capture.tag_mesh"}}</span>
                       {{/unless}}
                       <span
                         class="sk-capture__conn sk-capture__conn--{{this.connectedState
@@ -291,17 +267,9 @@ export default class SkCapture extends Component {
 
                     <div class="sk-capture__keys">
                       {{#unless room.livekit}}
-                      <div class="sk-prow__desc">This room runs peer to peer,
-                        so its audio never reaches LiveKit and a capture shows
-                        an empty stage with everyone's mic off. Turn on the
-                        SFU for this room in Discourse Voice, then have
-                        everyone leave before rejoining.</div>
+                      <div class="sk-prow__desc">{{i18n "sysaru_kit.admin.capture.p2p_notice"}}</div>
                     {{else if (eq room.transport "mesh")}}
-                      <div class="sk-prow__desc">The SFU is on for this room,
-                        but the call in progress started before it was and is
-                        pinned to peer to peer for its lifetime. A capture
-                        will show an empty stage until everyone leaves and
-                        rejoins.</div>
+                      <div class="sk-prow__desc">{{i18n "sysaru_kit.admin.capture.mesh_notice"}}</div>
                     {{/unless}}
                     {{#each room.keys as |key|}}
                         <div class="sk-capture__key">
@@ -310,10 +278,12 @@ export default class SkCapture extends Component {
                             {{#if key.expired}}
                               <span
                                 class="sk-capture__tag sk-capture__tag--dead"
-                              >Expired</span>
+                              >{{i18n "sysaru_kit.admin.capture.tag_expired"}}</span>
                             {{else if key.expires_at}}
-                              <span class="sk-capture__meta">expires
-                                {{key.expires_at}}</span>
+                              <span class="sk-capture__meta">{{i18n
+                                "sysaru_kit.admin.capture.expires"
+                                date=key.expires_at
+                              }}</span>
                             {{/if}}
                           </div>
                           {{#unless key.expired}}
@@ -328,20 +298,19 @@ export default class SkCapture extends Component {
                             {{#unless key.expired}}
                               <DButton
                                 @action={{fn this.copy key}}
-                                @translatedLabel="Copy"
+                                @label="sysaru_kit.admin.capture.copy"
                                 class="btn-primary btn-small"
                               />
                             {{/unless}}
                             <DButton
                               @action={{fn this.revoke room key}}
-                              @translatedLabel="Revoke"
+                              @label="sysaru_kit.admin.capture.revoke"
                               class="btn-danger btn-small"
                             />
                           </div>
                         </div>
                       {{else}}
-                        <div class="sk-prow__desc">No capture keys. Add one to
-                          stream this room from your own switcher.</div>
+                        <div class="sk-prow__desc">{{i18n "sysaru_kit.admin.capture.no_keys"}}</div>
                       {{/each}}
                     </div>
                   </div>
@@ -351,13 +320,13 @@ export default class SkCapture extends Component {
                       @action={{fn this.addKey room}}
                       @disabled={{this.busy}}
                       @icon="plus"
-                      @translatedLabel="Add key"
+                      @label="sysaru_kit.admin.capture.add_key"
                       class="btn-default btn-small"
                     />
                   </div>
                 </div>
               {{else}}
-                <p class="sk-pcard__desc">No voice rooms yet.</p>
+                <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.capture.no_rooms"}}</p>
               {{/each}}
             {{/unless}}
           </div>
