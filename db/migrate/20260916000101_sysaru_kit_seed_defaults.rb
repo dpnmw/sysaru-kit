@@ -5,7 +5,10 @@
 # configs controller merges DEFAULTS over stored rows on read and accepts any
 # DEFAULTS key on write, so a key added later needs no follow-up migration.
 # This seed only exists so a fresh install has rows to pin uploads against.
-class SeedSkDefaults < ActiveRecord::Migration[7.2]
+#
+# ON CONFLICT DO NOTHING, so a forum that already has these rows keeps the
+# values it has rather than being reset to the defaults.
+class SysaruKitSeedDefaults < ActiveRecord::Migration[7.2]
   DEFAULTS = {
     ["design", "accent_color"] => "#d4af37",
     ["design", "background_style"] => "gradient",
@@ -32,7 +35,6 @@ class SeedSkDefaults < ActiveRecord::Migration[7.2]
     ["features", "show_logo"] => "true",
     ["features", "show_cta"] => "false",
     ["features", "cta_text"] => "Subscribe Now",
-    ["features", "cta_url"] => "",
     ["features", "hero_speaker_swap"] => "true",
     ["features", "show_chat_ticker"] => "true",
     ["features", "show_recording_badge"] => "true",
