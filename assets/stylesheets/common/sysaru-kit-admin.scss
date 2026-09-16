@@ -136,13 +136,15 @@
 }
 
 .sk-page__footer-copy {
+  // Discourse's secondary text colour, not the faintest step dimmed further.
+  // --primary-low-mid at 0.7 was close to invisible on both schemes; this
+  // keeps the hierarchy while staying readable.
   margin: 0.4rem 0 0;
   font-size: 0.7rem;
-  color: var(--primary-low-mid);
-  opacity: 0.7;
+  color: var(--primary-medium);
 
   a {
-    color: var(--primary-low-mid);
+    color: var(--primary-medium);
     text-decoration: none;
     font-weight: 600;
 
