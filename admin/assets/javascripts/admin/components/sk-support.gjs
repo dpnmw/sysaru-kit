@@ -50,6 +50,12 @@ export default class SkSupport extends Component {
   @tracked updateState = "checking";
   @tracked commitsBehind = null;
   @tracked repoId = null;
+  // Docker Manager reports the repo's latest LOCAL commit as `version`, except
+  // while an upgrade runs, when it swaps in the commit being upgraded TO. Only
+  // the former is the current commit, so the upgrading case stores nothing.
+  @tracked installedCommit = null;
+  // The commit an update would move us to (latest_origin_commit).
+  @tracked latestCommit = null;
 
   constructor() {
     super(...arguments);
@@ -83,6 +89,7 @@ export default class SkSupport extends Component {
         return;
       }
       this.repoId = repo.id ?? null;
+      this.installedCommit = repo.upgrading ? null : (repo.version ?? null);
 
       const latest = await ajax(`${DOCKER_LATEST}.json`, {
         data: { path: repo.path },
@@ -96,6 +103,7 @@ export default class SkSupport extends Component {
         this.updateState = "current";
       } else {
         this.updateState = "behind";
+        this.latestCommit = remote.version;
         const behind = Number(remote.commits_behind);
         this.commitsBehind = Number.isFinite(behind) && behind > 0 ? behind : null;
       }
@@ -145,8 +153,20 @@ export default class SkSupport extends Component {
     return `${REPO}/commits`;
   }
 
-  get releasesUrl() {
-    return `${REPO}/releases`;
+  get shortCommit() {
+    return this.installedCommit ? String(this.installedCommit).slice(0, 7) : null;
+  }
+
+  // GitHub's diff between the commit running here and the one an update would
+  // move to. Only while behind, and only when both commits are known.
+  get compareUrl() {
+    if (this.updateState !== "behind") {
+      return null;
+    }
+    if (!this.installedCommit || !this.latestCommit) {
+      return null;
+    }
+    return `${REPO}/compare/${this.installedCommit}...${this.latestCommit}`;
   }
 
   // "idle", "working", "copied", "downloaded" or "failed".
@@ -218,98 +238,13 @@ export default class SkSupport extends Component {
       </:icon>
       <:content>
 
-        {{! ── Plugin Support ── }}
-        <div class="sk-pcard sk-pcard--support">
-          <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading"><span
-                class="sk-pcard__heading-icon"
-              >{{iconHtml "ticket"}}</span>{{i18n "sysaru_kit.admin.support.plugin_support.title"}}</h3>
-            <p class="sk-pcard__desc">{{trustHTML
-                (i18n "sysaru_kit.admin.support.plugin_support.description")
-              }}</p>
-            <div class="sk-support__links">
-              <a href="/safe-mode" class="sk-support__link">
-                <span>{{i18n "sysaru_kit.admin.support.links.safe_mode"}}</span>
-                <span class="sk-support__arrow">&rarr;</span>
-              </a>
-              <a href="/logs" class="sk-support__link">
-                <span>{{i18n "sysaru_kit.admin.support.links.error_logs"}}</span>
-                <span class="sk-support__arrow">&rarr;</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {{! ── Diagnostic report ── }}
-        <div class="sk-pcard sk-pcard--settings">
-          <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading"><span
-                class="sk-pcard__heading-icon"
-              >{{iconHtml "report"}}</span>{{i18n
-                "sysaru_kit.admin.support.diagnostics.title"
-              }}</h3>
-            <p class="sk-pcard__desc">{{i18n
-                "sysaru_kit.admin.support.diagnostics.description"
-              }}</p>
-            <div class="sk-support__actions">
-              <DButton
-                @label="sysaru_kit.admin.support.diagnostics.copy"
-                @isLoading={{this.reportBusy}}
-                @action={{this.copyReport}}
-                class="btn-primary btn-small"
-              />
-              <DButton
-                @label="sysaru_kit.admin.support.diagnostics.download"
-                @isLoading={{this.reportBusy}}
-                @action={{this.downloadReport}}
-                class="btn-default btn-small"
-              />
-              {{#if this.reportDone}}
-                <span class="sk-support__badge sk-support__badge--on">{{this.reportStateLabel}}</span>
-              {{/if}}
-            </div>
-            <p class="sk-support__muted">{{i18n
-                "sysaru_kit.admin.support.diagnostics.privacy"
-              }}</p>
-          </div>
-        </div>
-
-        {{! ── Paid Support ── }}
-        <div class="sk-pcard sk-pcard--settings">
-          <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading"><span
-                class="sk-pcard__heading-icon"
-              >{{iconHtml "cart"}}</span>{{i18n "sysaru_kit.admin.support.paid.title"}}</h3>
-            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.support.paid.description"}}</p>
-            <div class="sk-support__links">
-              <a
-                href={{PAID_SUPPORT_URL}}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="sk-support__link"
-              >
-                <span>{{i18n "sysaru_kit.admin.support.links.purchase"}}</span>
-                <span class="sk-support__arrow">&rarr;</span>
-              </a>
-              <a
-                href={{SUPPORT_TICKET_URL}}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="sk-support__link"
-              >
-                <span>{{i18n "sysaru_kit.admin.support.links.ticket"}}</span>
-                <span class="sk-support__arrow">&rarr;</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
         {{! ── Plugin Repository ── }}
         <div class="sk-pcard sk-pcard--community">
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
               >{{iconHtml "github"}}</span>{{i18n "sysaru_kit.admin.support.repo.title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.support.repo.description"}}</p>
             <div class="sk-support__links">
               <a
                 href={{REPO}}
@@ -320,52 +255,125 @@ export default class SkSupport extends Component {
                 <span>{{i18n "sysaru_kit.admin.support.links.repository"}}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
-              <a
-                href={{this.commitsUrl}}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="sk-support__link"
-              >
-                <span>{{i18n "sysaru_kit.admin.support.links.commits"}}</span>
-                <span class="sk-support__arrow">&rarr;</span>
-              </a>
             </div>
           </div>
         </div>
 
-        {{! ── Updates ── }}
+        {{! ── Paid Support: the prominent card ── }}
+        <div class="sk-pcard sk-pcard--support sk-pcard--paid">
+          <div class="sk-pcard__body">
+            <h3 class="sk-pcard__heading"><span
+                class="sk-pcard__heading-icon"
+              >{{iconHtml "cart"}}</span>{{i18n "sysaru_kit.admin.support.paid.title"}}</h3>
+            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.support.paid.description"}}</p>
+            <div class="sk-support__actions">
+              <a
+                href={{PAID_SUPPORT_URL}}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-success btn-small"
+              >{{i18n "sysaru_kit.admin.support.links.purchase"}}</a>
+              <a
+                href={{SUPPORT_TICKET_URL}}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-default btn-small"
+              >{{i18n "sysaru_kit.admin.support.links.ticket"}}</a>
+            </div>
+          </div>
+        </div>
+
+        {{! ── Plugin Details. Updates left, diagnostics right, with the
+             troubleshooting note and its buttons shared underneath. ── }}
         <div class="sk-pcard sk-pcard--settings">
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "update"}}</span>{{i18n "sysaru_kit.admin.support.updates.title"}}</h3>
-            <SkRow @title={{i18n "sysaru_kit.admin.support.updates.installed_version"}}><span>{{this.version}}</span></SkRow>
-            <SkRow
-              @title={{i18n "sysaru_kit.admin.support.updates.status"}}
-              @desc={{if
-                this.updateUnavailable
-                (i18n "sysaru_kit.admin.support.updates.unavailable_description")
-              }}
-            >
-              <span class={{this.updateBadgeClass}}>{{this.updateLabel}}</span>
-            </SkRow>
-            <div class="sk-support__links sk-support__links-gap">
-              {{#if this.updateUnavailable}}
-                <a
-                  href={{this.releasesUrl}}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="sk-support__link"
+              >{{iconHtml "ticket"}}</span>{{i18n "sysaru_kit.admin.support.plugin_details.title"}}</h3>
+
+            <div class="sk-support__split">
+              <div class="sk-support__split-col">
+                <h4 class="sk-support__subhead">{{i18n "sysaru_kit.admin.support.updates.title"}}</h4>
+                <SkRow @title={{i18n "sysaru_kit.admin.support.updates.installed_version"}}>
+                  <a
+                    href={{this.updatePageUrl}}
+                    class="sk-support__value-link"
+                    aria-label={{i18n "sysaru_kit.admin.support.links.update_page"}}
+                  >{{this.version}}</a>
+                </SkRow>
+                {{#if this.shortCommit}}
+                  <SkRow @title={{i18n "sysaru_kit.admin.support.updates.commit"}}>
+                    <a
+                      href={{this.commitsUrl}}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="sk-support__value-link"
+                      aria-label={{i18n "sysaru_kit.admin.support.links.commits"}}
+                    >{{this.shortCommit}}</a>
+                  </SkRow>
+                {{/if}}
+                <SkRow
+                  @title={{i18n "sysaru_kit.admin.support.updates.status"}}
+                  @desc={{if
+                    this.updateUnavailable
+                    (i18n "sysaru_kit.admin.support.updates.unavailable_description")
+                  }}
                 >
-                  <span>{{i18n "sysaru_kit.admin.support.links.releases"}}</span>
-                  <span class="sk-support__arrow">&rarr;</span>
-                </a>
-              {{else}}
-                <a href={{this.updatePageUrl}} class="sk-support__link">
-                  <span>{{i18n "sysaru_kit.admin.support.links.update_page"}}</span>
-                  <span class="sk-support__arrow">&rarr;</span>
-                </a>
-              {{/if}}
+                  {{#if this.compareUrl}}
+                    <a
+                      href={{this.compareUrl}}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="sk-support__badge-link"
+                    ><span class={{this.updateBadgeClass}}>{{this.updateLabel}}</span></a>
+                  {{else}}
+                    <span class={{this.updateBadgeClass}}>{{this.updateLabel}}</span>
+                  {{/if}}
+                </SkRow>
+              </div>
+
+              <div class="sk-support__split-col">
+                <h4 class="sk-support__subhead">{{i18n "sysaru_kit.admin.support.diagnostics.title"}}</h4>
+                {{! One paragraph: what the report holds and the caution about
+                    sending it are the same message. }}
+                <p class="sk-pcard__desc">{{i18n
+                    "sysaru_kit.admin.support.diagnostics.description"
+                  }}
+                  {{i18n "sysaru_kit.admin.support.diagnostics.privacy"}}</p>
+                <div class="sk-support__actions">
+                  <DButton
+                    @label="sysaru_kit.admin.support.diagnostics.copy"
+                    @isLoading={{this.reportBusy}}
+                    @action={{this.copyReport}}
+                    class="btn-primary btn-small"
+                  />
+                  <DButton
+                    @label="sysaru_kit.admin.support.diagnostics.download"
+                    @isLoading={{this.reportBusy}}
+                    @action={{this.downloadReport}}
+                    class="btn-default btn-small"
+                  />
+                  {{#if this.reportDone}}
+                    <span class="sk-support__badge sk-support__badge--on">{{this.reportStateLabel}}</span>
+                  {{/if}}
+                </div>
+              </div>
+            </div>
+
+            <div class="sk-support__footer">
+              <p class="sk-pcard__desc">{{trustHTML
+                  (i18n "sysaru_kit.admin.support.plugin_details.description")
+                }}</p>
+              <div class="sk-support__actions">
+                <a
+                  href="/safe-mode"
+                  class="btn btn-primary btn-small"
+                >{{i18n "sysaru_kit.admin.support.links.safe_mode"}}</a>
+                <a
+                  href="/logs"
+                  class="btn btn-default btn-small"
+                >{{i18n "sysaru_kit.admin.support.links.error_logs"}}</a>
+              </div>
             </div>
           </div>
         </div>

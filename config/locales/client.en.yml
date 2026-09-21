@@ -83,17 +83,19 @@ en:
               title: "Audio Bitrate (kbps)"
               desc: "64 to 320"
         support:
-          plugin_support:
-            title: "Plugin Support"
-            description: "Free and open source, and bugs are fixed at no charge. Try Safe Mode first, and check the log for <code>[sysaru-kit]</code> lines."
+          plugin_details:
+            title: "Plugin Details"
+            description: "Safe Mode loads the forum with plugins and themes off, so it shows whether this plugin is the cause. This plugin's own errors are tagged <code>[sysaru-kit]</code> in the log."
           paid:
             title: "Paid Support"
             description: "A one time charge for work on your forum: self hosted LiveKit setup, custom changes and upgrade help."
           repo:
             title: "Plugin Repository"
+            description: "Releases and changes for this plugin."
           updates:
             title: "Plugin Updates"
             installed_version: "Installed Version"
+            commit: "Current Commit"
             status: "Update Status"
             unavailable_description: "Checked through Docker Manager, which is not available on this install."
           status:
@@ -111,7 +113,6 @@ en:
             ticket: "Open a Support Ticket"
             repository: "View Plugin Repository"
             commits: "View Commit History"
-            releases: "View Releases"
             update_page: "Open Update Page"
           diagnostics:
             title: "Diagnostic Report"
@@ -374,4 +375,4 @@ en:
         capture_title: "Capture"
         capture_description: "Use your own switcher instead of paying for egress"
         support_title: "Support"
-        support_description: "Help, LiveKit setup, documentation and plugin details"
+        support_description: "Repository, Paid Support, and plugin details."

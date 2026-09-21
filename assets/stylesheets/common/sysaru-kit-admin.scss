@@ -1347,3 +1347,72 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+
+// ── Support tab, shared layout with sysaru-app ──────────────────────────────
+
+// The one card that sells something: tinted field, stronger border and a
+// thicker bar. Colour comes from its --support variant like every other card.
+.sk-pcard--paid {
+  border-color: color-mix(in srgb, var(--sk-purple) 35%, transparent);
+  background: color-mix(in srgb, var(--sk-purple) 5%, var(--sk-card-bg));
+}
+
+.sk-pcard--paid::before {
+  height: 5px;
+}
+
+// Plugin Details puts updates and diagnostics side by side: a plugin tab has
+// spent its vertical space on the hero and tab bar, not its width.
+.sk-support__split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+.sk-support__split-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-support__subhead {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary-medium);
+}
+
+.sk-support__footer {
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--primary-very-low);
+}
+
+// A row's value acting as the link (version, commit). A bare number gives no
+// other signal that it is clickable.
+.sk-support__value-link {
+  color: var(--sk-purple-text);
+  text-decoration: none;
+  font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// The update badge is clickable while behind; it keeps its own colours.
+.sk-support__badge-link {
+  display: inline-flex;
+  text-decoration: none;
+
+  &:hover .sk-support__badge {
+    filter: brightness(0.95);
+  }
+}
