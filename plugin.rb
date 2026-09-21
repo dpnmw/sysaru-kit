@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # name: sysaru-kit
-# about: Broadcast Discourse Voice rooms live to RTMP destinations.
+# about: A broadcast and companion plugin for Discourse Voice by Sysaru.app
 # version: 1.0.0
 # authors: DPN Media Works
 # url: https://github.com/dpnmw/sysaru-kit
