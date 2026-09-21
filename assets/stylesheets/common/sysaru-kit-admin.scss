@@ -3,6 +3,15 @@
 
 :root {
   --sk-card-bg: light-dark(#ffffff, #1a1a1a);
+
+  // Sysaru brand purple, the same pair sysaru-app uses. Every decorative
+  // accent (card bars, heading icons, feature tiles) points here, so the
+  // plugins stop reading as different products. Colour that MEANS
+  // something (status, toggles, chart series) keeps its own.
+  --sk-purple: #7f3f98;
+  --sk-purple-soft: #9a5bb5;
+  --sk-purple-text: light-dark(#7f3f98, #b07cc6);
+  --sk-purple-rgb: 127, 63, 152;
 }
 
 .sk-page {
@@ -292,15 +301,15 @@
   }
 
   &--settings::before {
-    background: linear-gradient(90deg, #f5a623, #d97706);
+    background: linear-gradient(90deg, var(--sk-purple), var(--sk-purple-soft));
   }
 
   &--community::before {
-    background: linear-gradient(90deg, #4ecdc4, #06b6d4);
+    background: linear-gradient(90deg, var(--sk-purple), var(--sk-purple-soft));
   }
 
   &--support::before {
-    background: linear-gradient(90deg, #74b9ff, #3b82f6);
+    background: linear-gradient(90deg, var(--sk-purple), var(--sk-purple-soft));
   }
 }
 
@@ -337,15 +346,15 @@
   }
 
   .sk-pcard--settings & {
-    background: linear-gradient(135deg, #f5a623, #d97706);
+    background: linear-gradient(135deg, var(--sk-purple), var(--sk-purple-soft));
   }
 
   .sk-pcard--community & {
-    background: linear-gradient(135deg, #4ecdc4, #06b6d4);
+    background: linear-gradient(135deg, var(--sk-purple), var(--sk-purple-soft));
   }
 
   .sk-pcard--support & {
-    background: linear-gradient(135deg, #74b9ff, #3b82f6);
+    background: linear-gradient(135deg, var(--sk-purple), var(--sk-purple-soft));
   }
 }
 
