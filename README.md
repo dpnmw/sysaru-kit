@@ -259,5 +259,5 @@ Sysaru name or logo.
 <div align="center">
 <img src=".github/assets/sysaru-logo.svg" width="44" alt="Sysaru">
 <br>
-<sub>Built by <b>DPN Media Works</b> &nbsp;•&nbsp; <a href="https://sysaru.app">sysaru.app</a></sub>
+<sub>Developed by <b>DPN Media Works</b> &nbsp;•&nbsp; <a href="https://sysaru.app">sysaru.app</a></sub>
 </div>
