@@ -3,11 +3,10 @@
 <a href="https://sysaru.app"><img src=".github/assets/banner.svg" width="100%" alt="Sysaru Kit: A LiveKit Broadcast Addon For Discourse Voice"></a>
 
 <br>
-<br>
 
-<img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-7f3f98?style=for-the-badge">
+<a href="https://github.com/dpnmw/sysaru-kit/releases"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-7f3f98?style=for-the-badge"></a>
 <img alt="Discourse plugin" src="https://img.shields.io/badge/Discourse-plugin-00a651?style=for-the-badge&logo=discourse&logoColor=white">
-<img alt="License: GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-2d2d2d?style=for-the-badge">
+<a href="LICENSE"><img alt="License: GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-2d2d2d?style=for-the-badge"></a>
 
 <br>
 <br>
@@ -27,7 +26,7 @@
 
 ## Overview
 
-Sysaru Kit is an addon for the
+Sysaru Kit is an add-on for the
 [Discourse Voice](https://github.com/discourse/discourse/tree/main/plugins/voice)
 plugin that ships with Discourse core. Pick a Voice room, add RTMP destinations,
 go live: LiveKit egress renders a branded broadcast page and streams it to every
@@ -45,7 +44,7 @@ destination at once.
 <td width="50%" valign="top">
 <br>
 <b>Streams</b>
-<p>Go live to YouTube, Facebook, Twitch, Kick or any custom RTMP URL, several at once. Set quality and layout per room, and stop streams. Keys are stored server side and never shown again.</p>
+<p>Go live to YouTube, Facebook, Twitch, Kick or any custom RTMP URL, several at once. Set quality and layout per room, and stop streams. Keys are stored server-side and never shown again.</p>
 </td>
 </tr>
 <tr>
@@ -86,21 +85,21 @@ destination at once.
 
 - **Three layouts**, `speaker`, `grid` and `vertical` (1080×1920) for portrait
   platforms, switching live without restarting the stream.
-- **Self healing state.** A webhook hook plus a reconcile job mean a crashed
+- **Self-healing state.** A webhook hook plus a reconcile job mean a crashed
   egress never leaves a room reading ON AIR.
 - **No collisions.** Tables are `sk_*`, settings `sysaru_kit_*`, routes live
   under `/sysaru-kit` and CSS classes are `sk-`, so it runs alongside Sysaru Vox.
 
 ## Requirements
 
-- Discourse with the core `voice` plugin enabled and configured for LiveKit
+- Discourse 3.6.0 or newer, with the core `voice` plugin enabled and configured for LiveKit
   (`voice_livekit_url`, `voice_livekit_api_key`, `voice_livekit_api_secret`).
   Sysaru Kit reads those directly and has no connection settings of its own,
   because the egress must join the rooms Voice created on the cluster it
   created them on.
 - `voice_livekit_room_policy` set to `per_room` or `all_rooms`. Going live
   raises `disabled` to `per_room` automatically and flags the room.
-- A self hosted LiveKit server **with the egress service** (the
+- A self-hosted LiveKit server **with the egress service** (the
   `livekit/egress` container sharing Redis with `livekit-server`).
 - The LiveKit webhook pointed at `https://your-forum/voice/livekit/webhook`,
   Voice's own URL. Sysaru Kit listens on the same one.
@@ -126,6 +125,23 @@ cd /var/discourse && ./launcher rebuild app
 
 Enable `sysaru_kit_enabled`, then open **Admin → Plugins → Sysaru Kit**.
 
+### Quick start
+
+1. Confirm that Discourse Voice can create and join rooms through LiveKit.
+2. Enable `sysaru_kit_enabled` and open **Admin → Plugins → Sysaru Kit**.
+3. Set the broadcast appearance under **Design** and the layout under
+   **Broadcast**.
+4. Add RTMP destinations under **Streams**, then use **Preview** before going
+   live from a Voice room.
+
+### Updating
+
+Rebuild the container to fetch the latest plugin code and apply any migrations:
+
+```bash
+cd /var/discourse && ./launcher rebuild app
+```
+
 <details>
 <summary><b>How broadcasting works</b></summary>
 <br>
@@ -142,7 +158,7 @@ The page loads the LiveKit client from Voice's own vendored bundle
 (`/plugins/voice/javascripts/<version>/livekit/livekit-client.js`), so the SDK
 version always matches what Voice was tested against.
 
-The per stream key is rotated on every start and dies with the stream. Without
+The per-stream key is rotated on every start and dies with the stream. Without
 it, only a staff session can open the page (the admin preview), and everyone
 else gets a 404.
 
@@ -185,7 +201,7 @@ diagnostic report to attach to a ticket. Secrets in the report are masked.
 <td width="50%" valign="top">
 <br>
 <b>Paid Support</b>
-<p>A one time charge for work on your forum: self hosted LiveKit setup, custom changes and upgrade help.</p>
+<p>A one-time charge for work on your forum: self-hosted LiveKit setup, custom changes and upgrade help.</p>
 <p><a href="https://portal.dpnmediaworks.com/products/plugin/sysaru-plugin-support"><img alt="Purchase Paid Support" src="https://img.shields.io/badge/Purchase_Paid_Support-00a651?style=for-the-badge"></a></p>
 </td>
 <td width="50%" valign="top">
@@ -211,29 +227,29 @@ new one, so a build that fails leaves the site down rather than falling back.
 > cd /var/discourse && ./launcher start app
 > ```
 
-The forum is online again in seconds, on the image it was running before, with
-Sysaru Kit at its previous version. Nothing is lost and there is no rush to fix
-anything. Work out the cause afterwards:
+If the previous image is still available, this starts the forum with the
+version of Sysaru Kit it contained. You can then investigate the failed rebuild:
 
 | Symptom | Where to look |
 |---|---|
 | The rebuild failed | Scroll up through the rebuild output, as there is often more than one error. `DEBUG=1 ./launcher rebuild app` keeps the failed build as the image `local_discourse/app-debug` so it can be inspected. |
 | Site up, Sysaru Kit missing entirely | `./launcher logs app`, look for `[sysaru-kit] load failed` |
 | Site up, Sysaru Kit partly working | Admin, Logs (`/logs`), look for `[sysaru-kit] initialization failed` |
-| Admin pages broken after an update | Open `/safe-mode?no_unofficial_plugins=true`, which loads the forum without any third party plugin JavaScript |
+| Admin pages broken after an update | Open `/safe-mode?no_unofficial_plugins=true`, which loads the forum without any third-party plugin JavaScript |
 
 `./discourse-doctor` checks the common container problems.
 
 > [!NOTE]
-> Sysaru Kit will not take the forum down by itself. `plugin.rb` traps anything
-> raised while it loads or initialises, records it and leaves the plugin
-> inactive, so a bad release costs you the plugin rather than the site.
+> Sysaru Kit includes a load guard designed to keep Discourse bootable if the
+> plugin fails while loading or initialising. The failure is logged and the
+> affected plugin functionality remains inactive.
 
 <details>
 <summary><b>Removing Sysaru Kit</b></summary>
 <br>
 
-Delete this line from `containers/app.yml` and rebuild:
+Remove this line from `containers/app.yml`, remove any `exec` block left empty
+by that change, and rebuild:
 
 ```yaml
 - git clone https://github.com/dpnmw/sysaru-kit.git
@@ -257,7 +273,7 @@ Sysaru name or logo.
 <br>
 
 <div align="center">
-<a href="https://sysaru.app"><b>© sysaru.app 2026</b></a>
+<a href="https://sysaru.app">© Sysaru.app 2026</a>
 <br>
 <sub>Developed by <b>DPN Media Works</b></sub>
 </div>
