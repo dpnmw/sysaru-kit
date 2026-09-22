@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" width="100%" alt="Sysaru Kit: A LiveKit Broadcast Addon For Discourse Voice">
+<a href="https://sysaru.app"><img src=".github/assets/banner.svg" width="100%" alt="Sysaru Kit: A LiveKit Broadcast Addon For Discourse Voice"></a>
 
 <br>
 <br>
