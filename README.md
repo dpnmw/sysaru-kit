@@ -130,4 +130,7 @@ support request.
 
 ## Licence
 
-Copyright DPN Media Works. All rights reserved.
+Copyright DPN Media Works. Free software under the GNU General Public
+License, version 2 or later: see [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
+Sysaru is a trademark of DPN Media Works; the licence grants no right to use
+the name.
