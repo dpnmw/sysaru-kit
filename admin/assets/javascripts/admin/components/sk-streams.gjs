@@ -4,10 +4,10 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { eq } from "truth-helpers";
 import { ajax } from "discourse/lib/ajax";
-import { i18n } from "discourse-i18n";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { eq } from "discourse/truth-helpers";
+import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
 import SkToggle from "./sk-toggle";
 
@@ -50,6 +50,7 @@ const END_REASONS = [
 // stays a separate, deliberate action inside the same card.
 export default class SkStreams extends Component {
   @service toasts;
+
   @tracked data = null;
   @tracked loaded = false;
   @tracked busyId = null;
@@ -62,7 +63,83 @@ export default class SkStreams extends Component {
 
   layouts = ["speaker", "grid", "vertical"];
 
+  previewUrl = (room, layout) =>
+    `/sysaru-kit/broadcast/${room.slug}?layout=${layout || "speaker"}`;
+
+  layoutFor = (room) =>
+    this.layoutByRoom[room.id] ?? room.layout ?? room.saved_layout ?? "speaker";
+
+  isLayoutFor = (room, l) => this.layoutFor(room) === l;
+
+  encodeFor = (room) => this.encodeByRoom[room.id] ?? room.encode ?? {};
+
+  encodeValue = (room, key) => this.encodeFor(room)[key] ?? "";
+
+  qualitySummary = (room) => {
+    const e = this.encodeFor(room);
+    if (!e.width || !e.height) {
+      return "";
+    }
+    return `${e.width}×${e.height}${e.framerate ? ` @${e.framerate}` : ""}`;
+  };
+
+  isMeshPinned = (room) => room.participants > 0 && room.transport === "mesh";
+
+  savedDestinations = (room) =>
+    (room.destinations || []).filter((d) => d.saved && d.enabled).length;
+
+  destinationState = (room, platform) => {
+    const edit = this.edits[room.id]?.[platform.key];
+    const saved = (room.destinations || []).find(
+      (d) => d.platform === platform.key
+    );
+    return {
+      enabled: edit?.enabled ?? saved?.enabled ?? false,
+      value: edit?.value ?? "",
+      saved: !!saved?.saved,
+    };
+  };
+
+  destinationEnabled = (room, platform) =>
+    this.destinationState(room, platform).enabled;
+
+  destinationValue = (room, platform) =>
+    this.destinationState(room, platform).value;
+
+  destinationSaved = (room, platform) =>
+    this.destinationState(room, platform).saved;
+
+  destinationPlaceholder = (room, platform) => {
+    if (this.destinationSaved(room, platform)) {
+      return i18n("sysaru_kit.admin.streams.key_saved");
+    }
+    return platform.keyed
+      ? i18n("sysaru_kit.admin.streams.stream_key")
+      : "rtmp://host/app/key";
+  };
+
+  formatDate = (iso) => (iso ? new Date(iso).toLocaleString() : "");
+
+  formatDuration = (seconds) => {
+    if (seconds == null) {
+      return "";
+    }
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return m ? `${m}m ${s}s` : `${s}s`;
+  };
+
+  endReason = (h) =>
+    END_REASONS.includes(h.end_reason)
+      ? i18n(`sysaru_kit.admin.streams.end_reasons.${h.end_reason}`)
+      : h.end_reason || "";
+
   // Labels resolve at render. These constants are evaluated when the file is
+  constructor() {
+    super(...arguments);
+    this.load();
+  }
+
   // imported, which can be before the locale is loaded.
   get layoutOptions() {
     return this.layouts.map((value) => ({
@@ -87,11 +164,6 @@ export default class SkStreams extends Component {
     }));
   }
 
-  constructor() {
-    super(...arguments);
-    this.load();
-  }
-
   async load() {
     try {
       this.data = await ajax(`${BASE}.json`);
@@ -113,67 +185,6 @@ export default class SkStreams extends Component {
   get editingRoom() {
     return this.rooms.find((r) => r.id === this.editingRoomId) || null;
   }
-
-  previewUrl = (room, layout) =>
-    `/sysaru-kit/broadcast/${room.slug}?layout=${layout || "speaker"}`;
-
-  layoutFor = (room) =>
-    this.layoutByRoom[room.id] ?? room.layout ?? room.saved_layout ?? "speaker";
-
-  isLayoutFor = (room, l) => this.layoutFor(room) === l;
-
-  encodeFor = (room) => this.encodeByRoom[room.id] ?? room.encode ?? {};
-  encodeValue = (room, key) => this.encodeFor(room)[key] ?? "";
-
-  qualitySummary = (room) => {
-    const e = this.encodeFor(room);
-    if (!e.width || !e.height) {
-      return "";
-    }
-    return `${e.width}×${e.height}${e.framerate ? ` @${e.framerate}` : ""}`;
-  };
-
-  isMeshPinned = (room) => room.participants > 0 && room.transport === "mesh";
-
-  savedDestinations = (room) =>
-    (room.destinations || []).filter((d) => d.saved && d.enabled).length;
-
-  destinationState = (room, platform) => {
-    const edit = this.edits[room.id]?.[platform.key];
-    const saved = (room.destinations || []).find((d) => d.platform === platform.key);
-    return {
-      enabled: edit?.enabled ?? saved?.enabled ?? false,
-      value: edit?.value ?? "",
-      saved: !!saved?.saved,
-    };
-  };
-
-  destinationEnabled = (room, platform) => this.destinationState(room, platform).enabled;
-  destinationValue = (room, platform) => this.destinationState(room, platform).value;
-  destinationSaved = (room, platform) => this.destinationState(room, platform).saved;
-
-  destinationPlaceholder = (room, platform) => {
-    if (this.destinationSaved(room, platform)) {
-      return i18n("sysaru_kit.admin.streams.key_saved");
-    }
-    return platform.keyed ? i18n("sysaru_kit.admin.streams.stream_key") : "rtmp://host/app/key";
-  };
-
-  formatDate = (iso) => (iso ? new Date(iso).toLocaleString() : "");
-
-  formatDuration = (seconds) => {
-    if (seconds == null) {
-      return "";
-    }
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return m ? `${m}m ${s}s` : `${s}s`;
-  };
-
-  endReason = (h) =>
-    END_REASONS.includes(h.end_reason)
-      ? i18n(`sysaru_kit.admin.streams.end_reasons.${h.end_reason}`)
-      : h.end_reason || "";
 
   #setEdit(room, platformKey, patch) {
     const roomEdits = { ...(this.edits[room.id] || {}) };
@@ -245,7 +256,9 @@ export default class SkStreams extends Component {
   setDestinationValue(room, platform, event) {
     this.#setEdit(room, platform.key, {
       value: event.target.value,
-      enabled: this.destinationEnabled(room, platform) || event.target.value.length > 0,
+      enabled:
+        this.destinationEnabled(room, platform) ||
+        event.target.value.length > 0,
     });
   }
 
@@ -362,12 +375,26 @@ export default class SkStreams extends Component {
       @descriptionLabel="sysaru_kit.admin.streams_description"
     >
       <:icon>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><polygon points="10 8 16 12 10 16 10 8"/><circle cx="12" cy="12" r="10"/></svg>
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+        ><polygon points="10 8 16 12 10 16 10 8" /><circle
+            cx="12"
+            cy="12"
+            r="10"
+          /></svg>
       </:icon>
       <:content>
         {{#if this.loaded}}
           {{#if this.notConfigured}}
-            <div class="sk-notice sk-notice--warn">{{i18n "sysaru_kit.admin.streams.not_configured"}}</div>
+            <div class="sk-notice sk-notice--warn">{{i18n
+                "sysaru_kit.admin.streams.not_configured"
+              }}</div>
           {{/if}}
 
           {{#if this.editingRoom}}
@@ -383,10 +410,15 @@ export default class SkStreams extends Component {
                   <h3 class="sk-pcard__heading">
                     {{room.name}}
                     {{#if room.live}}
-                      <span class="sk-stream-live">●&nbsp;{{i18n "sysaru_kit.admin.streams.on_air" layout=room.layout}}</span>
+                      <span class="sk-stream-live">●&nbsp;{{i18n
+                          "sysaru_kit.admin.streams.on_air"
+                          layout=room.layout
+                        }}</span>
                     {{/if}}
                     {{#if room.recording}}
-                      <span class="sk-status-pill sk-status-pill--bad">{{i18n "sysaru_kit.admin.streams.rec"}}</span>
+                      <span class="sk-status-pill sk-status-pill--bad">{{i18n
+                          "sysaru_kit.admin.streams.rec"
+                        }}</span>
                     {{/if}}
                   </h3>
                   <p class="sk-pcard__desc">{{i18n
@@ -394,7 +426,10 @@ export default class SkStreams extends Component {
                       count=room.participants
                     }}
                     ·
-                    {{i18n "sysaru_kit.admin.streams.room_type" type=room.room_type}}
+                    {{i18n
+                      "sysaru_kit.admin.streams.room_type"
+                      type=room.room_type
+                    }}
                     ·
                     <a
                       href={{this.previewUrl room (this.layoutFor room)}}
@@ -403,14 +438,16 @@ export default class SkStreams extends Component {
                     >{{i18n "sysaru_kit.admin.streams.preview_link"}}</a></p>
 
                   {{#if (this.isMeshPinned room)}}
-                    <p class="sk-notice sk-notice--warn">{{i18n "sysaru_kit.admin.streams.mesh_notice"}}</p>
+                    <p class="sk-notice sk-notice--warn">{{i18n
+                        "sysaru_kit.admin.streams.mesh_notice"
+                      }}</p>
                   {{/if}}
 
                   {{#if room.live}}
                     <p class="sk-pcard__desc">{{i18n
-                      "sysaru_kit.admin.streams.started"
-                      date=(this.formatDate room.started_at)
-                    }}
+                        "sysaru_kit.admin.streams.started"
+                        date=(this.formatDate room.started_at)
+                      }}
                       {{#if room.started_by}}{{i18n
                           "sysaru_kit.admin.streams.started_by"
                           username=room.started_by
@@ -420,7 +457,11 @@ export default class SkStreams extends Component {
                         <button
                           type="button"
                           class="btn btn-small
-                            {{if (eq room.layout l.value) 'btn-primary' 'btn-default'}}"
+                            {{if
+                              (eq room.layout l.value)
+                              'btn-primary'
+                              'btn-default'
+                            }}"
                           disabled={{eq this.busyId room.id}}
                           {{on "click" (fn this.switchLayout room l.value)}}
                         >{{l.label}}</button>
@@ -435,8 +476,12 @@ export default class SkStreams extends Component {
                   {{else}}
                     <div class="sk-prow">
                       <div class="sk-prow__label">
-                        <span class="sk-prow__title">{{i18n "sysaru_kit.admin.streams.destinations_title"}}</span>
-                        <span class="sk-prow__desc">{{i18n "sysaru_kit.admin.streams.destinations_desc"}}</span>
+                        <span class="sk-prow__title">{{i18n
+                            "sysaru_kit.admin.streams.destinations_title"
+                          }}</span>
+                        <span class="sk-prow__desc">{{i18n
+                            "sysaru_kit.admin.streams.destinations_desc"
+                          }}</span>
                       </div>
                     </div>
                     {{#each this.platforms as |platform|}}
@@ -448,16 +493,24 @@ export default class SkStreams extends Component {
                         <div class="sk-dest__body">
                           <span class="sk-dest__label">{{platform.label}}
                             {{#if (this.destinationSaved room platform)}}
-                              <span class="sk-status-pill sk-status-pill--ok">{{i18n "sysaru_kit.admin.streams.saved"}}</span>
+                              <span
+                                class="sk-status-pill sk-status-pill--ok"
+                              >{{i18n "sysaru_kit.admin.streams.saved"}}</span>
                             {{/if}}
                           </span>
                           <input
                             type={{if platform.keyed "password" "text"}}
                             class="sk-pfield__input"
                             autocomplete="off"
-                            placeholder={{this.destinationPlaceholder room platform}}
+                            placeholder={{this.destinationPlaceholder
+                              room
+                              platform
+                            }}
                             value={{this.destinationValue room platform}}
-                            {{on "input" (fn this.setDestinationValue room platform)}}
+                            {{on
+                              "input"
+                              (fn this.setDestinationValue room platform)
+                            }}
                           />
                           <span class="sk-dest__hint">{{platform.hint}}</span>
                         </div>
@@ -466,8 +519,12 @@ export default class SkStreams extends Component {
 
                     <div class="sk-prow">
                       <div class="sk-prow__label">
-                        <span class="sk-prow__title">{{i18n "sysaru_kit.admin.streams.layout_title"}}</span>
-                        <span class="sk-prow__desc">{{i18n "sysaru_kit.admin.streams.layout_desc"}}</span>
+                        <span class="sk-prow__title">{{i18n
+                            "sysaru_kit.admin.streams.layout_title"
+                          }}</span>
+                        <span class="sk-prow__desc">{{i18n
+                            "sysaru_kit.admin.streams.layout_desc"
+                          }}</span>
                       </div>
                       <div class="sk-prow__control">
                         {{#each this.layoutOptions as |l|}}
@@ -485,7 +542,9 @@ export default class SkStreams extends Component {
                     </div>
                     <div class="sk-prow">
                       <div class="sk-prow__label">
-                        <span class="sk-prow__title">{{i18n "sysaru_kit.admin.streams.scheduled_title"}}</span>
+                        <span class="sk-prow__title">{{i18n
+                            "sysaru_kit.admin.streams.scheduled_title"
+                          }}</span>
                         <span class="sk-prow__desc">{{if
                             room.scheduled_at
                             (this.formatDate room.scheduled_at)
@@ -514,7 +573,11 @@ export default class SkStreams extends Component {
                         class="btn btn-primary"
                         disabled={{this.saving}}
                         {{on "click" (fn this.save room)}}
-                      >{{if this.saving (i18n "sysaru_kit.admin.streams.saving") (i18n "sysaru_kit.admin.streams.save")}}</button>
+                      >{{if
+                          this.saving
+                          (i18n "sysaru_kit.admin.streams.saving")
+                          (i18n "sysaru_kit.admin.streams.save")
+                        }}</button>
                       <button
                         type="button"
                         class="btn btn-danger"
@@ -533,8 +596,12 @@ export default class SkStreams extends Component {
               {{#unless room.live}}
                 <div class="sk-pcard sk-pcard--support">
                   <div class="sk-pcard__body">
-                    <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.streams.quality_title"}}</h3>
-                    <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.streams.quality_desc"}}</p>
+                    <h3 class="sk-pcard__heading">{{i18n
+                        "sysaru_kit.admin.streams.quality_title"
+                      }}</h3>
+                    <p class="sk-pcard__desc">{{i18n
+                        "sysaru_kit.admin.streams.quality_desc"
+                      }}</p>
                     {{#each this.encodeFields as |f|}}
                       <div class="sk-prow">
                         <div class="sk-prow__label">
@@ -557,17 +624,23 @@ export default class SkStreams extends Component {
               {{#if room.history.length}}
                 <div class="sk-pcard sk-pcard--settings">
                   <div class="sk-pcard__body">
-                    <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.streams.history_title"}}</h3>
+                    <h3 class="sk-pcard__heading">{{i18n
+                        "sysaru_kit.admin.streams.history_title"
+                      }}</h3>
                     <div class="sk-history">
                       {{#each room.history as |h|}}
                         <div class="sk-history__row">
                           <span>{{this.formatDate h.started_at}}
                             {{#if h.started_by}}· @{{h.started_by}}{{/if}}
-                            · {{h.layout}}</span>
+                            ·
+                            {{h.layout}}</span>
                           <span>{{this.formatDuration h.duration_seconds}}
-                            · {{this.endReason h}}
+                            ·
+                            {{this.endReason h}}
                             {{#if h.error}}
-                              <span class="sk-stream-item__error">{{h.error}}</span>
+                              <span
+                                class="sk-stream-item__error"
+                              >{{h.error}}</span>
                             {{/if}}</span>
                         </div>
                       {{/each}}
@@ -579,7 +652,9 @@ export default class SkStreams extends Component {
           {{else}}
             <div class="sk-pcard sk-pcard--settings">
               <div class="sk-pcard__body">
-                <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.streams.rooms_title"}}</h3>
+                <h3 class="sk-pcard__heading">{{i18n
+                    "sysaru_kit.admin.streams.rooms_title"
+                  }}</h3>
                 <div class="sk-stream-list">
                   {{#each this.rooms as |room|}}
                     <div class="sk-stream-item">
@@ -587,24 +662,44 @@ export default class SkStreams extends Component {
                         <span class="sk-stream-item__name">
                           {{room.name}}
                           {{#if room.live}}
-                            <span class="sk-stream-live">●&nbsp;{{i18n "sysaru_kit.admin.streams.on_air" layout=room.layout}}</span>
+                            <span class="sk-stream-live">●&nbsp;{{i18n
+                                "sysaru_kit.admin.streams.on_air"
+                                layout=room.layout
+                              }}</span>
                           {{else if room.participants}}
-                            <span class="sk-status-pill sk-status-pill--ok">{{i18n "sysaru_kit.admin.streams.room_live"}}</span>
+                            <span
+                              class="sk-status-pill sk-status-pill--ok"
+                            >{{i18n
+                                "sysaru_kit.admin.streams.room_live"
+                              }}</span>
                           {{/if}}
                         </span>
                         <span class="sk-stream-item__meta">
-                          {{i18n "sysaru_kit.admin.streams.participants" count=room.participants}}
+                          {{i18n
+                            "sysaru_kit.admin.streams.participants"
+                            count=room.participants
+                          }}
                           {{#if room.scheduled_at}}
-                            · {{i18n "sysaru_kit.admin.streams.scheduled_meta" date=(this.formatDate room.scheduled_at)}}
+                            ·
+                            {{i18n
+                              "sysaru_kit.admin.streams.scheduled_meta"
+                              date=(this.formatDate room.scheduled_at)
+                            }}
                           {{/if}}
                           {{#if (this.savedDestinations room)}}
-                            · {{i18n "sysaru_kit.admin.streams.destinations_meta" count=(this.savedDestinations room)}}
+                            ·
+                            {{i18n
+                              "sysaru_kit.admin.streams.destinations_meta"
+                              count=(this.savedDestinations room)
+                            }}
                           {{/if}}
                           {{#if (this.qualitySummary room)}}
-                            · {{this.qualitySummary room}}
+                            ·
+                            {{this.qualitySummary room}}
                           {{/if}}
                           {{#unless room.broadcastable}}
-                            · {{i18n "sysaru_kit.admin.streams.not_livekit"}}
+                            ·
+                            {{i18n "sysaru_kit.admin.streams.not_livekit"}}
                           {{/unless}}
                         </span>
                       </div>
@@ -625,7 +720,9 @@ export default class SkStreams extends Component {
                       </div>
                     </div>
                   {{else}}
-                    <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.streams.empty"}}</p>
+                    <p class="sk-pcard__desc">{{i18n
+                        "sysaru_kit.admin.streams.empty"
+                      }}</p>
                   {{/each}}
                 </div>
               </div>

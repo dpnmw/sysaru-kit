@@ -3,9 +3,9 @@ import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
-import { eq } from "truth-helpers";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
 
@@ -23,16 +23,16 @@ export default class SkPreview extends Component {
 
   layouts = ["speaker", "grid", "vertical"];
 
+  constructor() {
+    super(...arguments);
+    this.load();
+  }
+
   get layoutOptions() {
     return this.layouts.map((value) => ({
       value,
       label: i18n(`sysaru_kit.admin.preview.layouts.${value}`),
     }));
-  }
-
-  constructor() {
-    super(...arguments);
-    this.load();
   }
 
   async load() {
@@ -92,7 +92,17 @@ export default class SkPreview extends Component {
       @descriptionLabel="sysaru_kit.admin.preview_description"
     >
       <:icon>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><polygon points="10 8 15 11 10 14 10 8"/></svg>
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+        ><rect x="2" y="4" width="20" height="14" rx="2" /><path
+            d="M8 21h8M12 18v3"
+          /><polygon points="10 8 15 11 10 14 10 8" /></svg>
       </:icon>
       <:content>
         {{#if this.loaded}}
@@ -103,9 +113,9 @@ export default class SkPreview extends Component {
                   {{this.room.name}}
                   {{#if this.room.live}}
                     <span class="sk-stream-live">●&nbsp;{{i18n
-                      "sysaru_kit.admin.preview.on_air"
-                      layout=this.room.layout
-                    }}</span>
+                        "sysaru_kit.admin.preview.on_air"
+                        layout=this.room.layout
+                      }}</span>
                   {{/if}}
                 </h3>
                 <p class="sk-pcard__desc">

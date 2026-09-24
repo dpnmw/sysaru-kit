@@ -1,14 +1,14 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { htmlSafe, trustHTML } from "@ember/template";
-import { ajax } from "discourse/lib/ajax";
-import SkPageLayout from "./sk-page-layout";
-import SkRow from "./sk-row";
-import DButton from "discourse/components/d-button";
 import { action } from "@ember/object";
+import { trustHTML } from "@ember/template";
+import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { clipboardCopy } from "discourse/lib/utilities";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import SkPageLayout from "./sk-page-layout";
+import SkRow from "./sk-row";
 
 const PLUGIN_ID = "sysaru-kit";
 const STATUS = "/admin/plugins/sysaru-kit/support/status";
@@ -27,10 +27,8 @@ const UPDATE_PAGE = "/admin/update";
 const ICONS = {
   report:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
-  repo:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
-  cart:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+  repo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
   github:
     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>',
   ticket:
@@ -40,7 +38,7 @@ const ICONS = {
 };
 
 function iconHtml(name) {
-  return htmlSafe(ICONS[name] || "");
+  return trustHTML(ICONS[name] || "");
 }
 
 export default class SkSupport extends Component {
@@ -56,6 +54,9 @@ export default class SkSupport extends Component {
   @tracked installedCommit = null;
   // The commit an update would move us to (latest_origin_commit).
   @tracked latestCommit = null;
+
+  // "idle", "working", "copied", "downloaded" or "failed".
+  @tracked reportState = "idle";
 
   constructor() {
     super(...arguments);
@@ -82,7 +83,7 @@ export default class SkSupport extends Component {
         (r) =>
           r?.name === PLUGIN_ID ||
           r?.path?.split("/").pop() === PLUGIN_ID ||
-          (r?.url || "").includes(`dpnmw/${PLUGIN_ID}`),
+          (r?.url || "").includes(`dpnmw/${PLUGIN_ID}`)
       );
       if (!repo) {
         this.updateState = "unavailable";
@@ -105,7 +106,8 @@ export default class SkSupport extends Component {
         this.updateState = "behind";
         this.latestCommit = remote.version;
         const behind = Number(remote.commits_behind);
-        this.commitsBehind = Number.isFinite(behind) && behind > 0 ? behind : null;
+        this.commitsBehind =
+          Number.isFinite(behind) && behind > 0 ? behind : null;
       }
     } catch {
       this.updateState = "unavailable";
@@ -154,7 +156,9 @@ export default class SkSupport extends Component {
   }
 
   get shortCommit() {
-    return this.installedCommit ? String(this.installedCommit).slice(0, 7) : null;
+    return this.installedCommit
+      ? String(this.installedCommit).slice(0, 7)
+      : null;
   }
 
   // GitHub's diff between the commit running here and the one an update would
@@ -169,13 +173,12 @@ export default class SkSupport extends Component {
     return `${REPO}/compare/${this.installedCommit}...${this.latestCommit}`;
   }
 
-  // "idle", "working", "copied", "downloaded" or "failed".
-  @tracked reportState = "idle";
-
   // Fetched once per press. The bundle is built server side on demand rather
   // than kept fresh, because building it reads Redis and the database.
   async fetchReport() {
-    const report = await ajax(`/admin/plugins/sysaru-kit/support/diagnostics.json`);
+    const report = await ajax(
+      `/admin/plugins/sysaru-kit/support/diagnostics.json`
+    );
     return JSON.stringify(report, null, 2);
   }
 
@@ -234,7 +237,9 @@ export default class SkSupport extends Component {
       @descriptionLabel="sysaru_kit.admin.support_description"
     >
       <:icon>
-        <svg viewBox="0 0 512 512" width="24" height="24" fill="white"><path d="M367.2 412.5C335.9 434.9 297.5 448 256 448s-79.9-13.1-111.2-35.5l58-58c15.8 8.6 34 13.5 53.3 13.5s37.4-4.9 53.3-13.5l58 58zm90.7 .8c33.8-43.4 54-98 54-157.3s-20.2-113.9-54-157.3c9-12.5 7.9-30.1-3.4-41.3S425.8 45 413.3 54C369.9 20.2 315.3 0 256 0S142.1 20.2 98.7 54c-12.5-9-30.1-7.9-41.3 3.4S45 86.2 54 98.7C20.2 142.1 0 196.7 0 256s20.2 113.9 54 157.3c-9 12.5-7.9 30.1 3.4 41.3S86.2 467 98.7 458c43.4 33.8 98 54 157.3 54s113.9-20.2 157.3-54c12.5 9 30.1 7.9 41.3-3.4s12.4-28.8 3.4-41.3zm-45.5-46.1l-58-58c8.6-15.8 13.5-34 13.5-53.3s-4.9-37.4-13.5-53.3l58-58C434.9 176.1 448 214.5 448 256s-13.1 79.9-35.5 111.2zM367.2 99.5l-58 58c-15.8-8.6-34-13.5-53.3-13.5s-37.4 4.9-53.3 13.5l-58-58C176.1 77.1 214.5 64 256 64s79.9 13.1 111.2 35.5zM157.5 309.3l-58 58C77.1 335.9 64 297.5 64 256s13.1-79.9 35.5-111.2l58 58c-8.6 15.8-13.5 34-13.5 53.3s4.9 37.4 13.5 53.3zM208 256a48 48 0 1 1 96 0 48 48 0 1 1 -96 0z"/></svg>
+        <svg viewBox="0 0 512 512" width="24" height="24" fill="white"><path
+            d="M367.2 412.5C335.9 434.9 297.5 448 256 448s-79.9-13.1-111.2-35.5l58-58c15.8 8.6 34 13.5 53.3 13.5s37.4-4.9 53.3-13.5l58 58zm90.7 .8c33.8-43.4 54-98 54-157.3s-20.2-113.9-54-157.3c9-12.5 7.9-30.1-3.4-41.3S425.8 45 413.3 54C369.9 20.2 315.3 0 256 0S142.1 20.2 98.7 54c-12.5-9-30.1-7.9-41.3 3.4S45 86.2 54 98.7C20.2 142.1 0 196.7 0 256s20.2 113.9 54 157.3c-9 12.5-7.9 30.1 3.4 41.3S86.2 467 98.7 458c43.4 33.8 98 54 157.3 54s113.9-20.2 157.3-54c12.5 9 30.1 7.9 41.3-3.4s12.4-28.8 3.4-41.3zm-45.5-46.1l-58-58c8.6-15.8 13.5-34 13.5-53.3s-4.9-37.4-13.5-53.3l58-58C434.9 176.1 448 214.5 448 256s-13.1 79.9-35.5 111.2zM367.2 99.5l-58 58c-15.8-8.6-34-13.5-53.3-13.5s-37.4 4.9-53.3 13.5l-58-58C176.1 77.1 214.5 64 256 64s79.9 13.1 111.2 35.5zM157.5 309.3l-58 58C77.1 335.9 64 297.5 64 256s13.1-79.9 35.5-111.2l58 58c-8.6 15.8-13.5 34-13.5 53.3s4.9 37.4 13.5 53.3zM208 256a48 48 0 1 1 96 0 48 48 0 1 1 -96 0z"
+          /></svg>
       </:icon>
       <:content>
 
@@ -243,8 +248,12 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "github"}}</span>{{i18n "sysaru_kit.admin.support.repo.title"}}</h3>
-            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.support.repo.description"}}</p>
+              >{{iconHtml "github"}}</span>{{i18n
+                "sysaru_kit.admin.support.repo.title"
+              }}</h3>
+            <p class="sk-pcard__desc">{{i18n
+                "sysaru_kit.admin.support.repo.description"
+              }}</p>
             <div class="sk-support__links">
               <a
                 href={{REPO}}
@@ -252,7 +261,9 @@ export default class SkSupport extends Component {
                 rel="noopener noreferrer"
                 class="sk-support__link"
               >
-                <span>{{i18n "sysaru_kit.admin.support.links.repository"}}</span>
+                <span>{{i18n
+                    "sysaru_kit.admin.support.links.repository"
+                  }}</span>
                 <span class="sk-support__arrow">&rarr;</span>
               </a>
             </div>
@@ -264,8 +275,12 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "cart"}}</span>{{i18n "sysaru_kit.admin.support.paid.title"}}</h3>
-            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.support.paid.description"}}</p>
+              >{{iconHtml "cart"}}</span>{{i18n
+                "sysaru_kit.admin.support.paid.title"
+              }}</h3>
+            <p class="sk-pcard__desc">{{i18n
+                "sysaru_kit.admin.support.paid.description"
+              }}</p>
             <div class="sk-support__actions">
               <a
                 href={{PAID_SUPPORT_URL}}
@@ -289,26 +304,40 @@ export default class SkSupport extends Component {
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
                 class="sk-pcard__heading-icon"
-              >{{iconHtml "ticket"}}</span>{{i18n "sysaru_kit.admin.support.plugin_details.title"}}</h3>
+              >{{iconHtml "ticket"}}</span>{{i18n
+                "sysaru_kit.admin.support.plugin_details.title"
+              }}</h3>
 
             <div class="sk-support__split">
               <div class="sk-support__split-col">
-                <h4 class="sk-support__subhead">{{i18n "sysaru_kit.admin.support.updates.title"}}</h4>
-                <SkRow @title={{i18n "sysaru_kit.admin.support.updates.installed_version"}}>
+                <h4 class="sk-support__subhead">{{i18n
+                    "sysaru_kit.admin.support.updates.title"
+                  }}</h4>
+                <SkRow
+                  @title={{i18n
+                    "sysaru_kit.admin.support.updates.installed_version"
+                  }}
+                >
                   <a
                     href={{this.updatePageUrl}}
                     class="sk-support__value-link"
-                    aria-label={{i18n "sysaru_kit.admin.support.links.update_page"}}
+                    aria-label={{i18n
+                      "sysaru_kit.admin.support.links.update_page"
+                    }}
                   >{{this.version}}</a>
                 </SkRow>
                 {{#if this.shortCommit}}
-                  <SkRow @title={{i18n "sysaru_kit.admin.support.updates.commit"}}>
+                  <SkRow
+                    @title={{i18n "sysaru_kit.admin.support.updates.commit"}}
+                  >
                     <a
                       href={{this.commitsUrl}}
                       target="_blank"
                       rel="noopener noreferrer"
                       class="sk-support__value-link"
-                      aria-label={{i18n "sysaru_kit.admin.support.links.commits"}}
+                      aria-label={{i18n
+                        "sysaru_kit.admin.support.links.commits"
+                      }}
                     >{{this.shortCommit}}</a>
                   </SkRow>
                 {{/if}}
@@ -316,7 +345,9 @@ export default class SkSupport extends Component {
                   @title={{i18n "sysaru_kit.admin.support.updates.status"}}
                   @desc={{if
                     this.updateUnavailable
-                    (i18n "sysaru_kit.admin.support.updates.unavailable_description")
+                    (i18n
+                      "sysaru_kit.admin.support.updates.unavailable_description"
+                    )
                   }}
                 >
                   {{#if this.compareUrl}}
@@ -325,15 +356,21 @@ export default class SkSupport extends Component {
                       target="_blank"
                       rel="noopener noreferrer"
                       class="sk-support__badge-link"
-                    ><span class={{this.updateBadgeClass}}>{{this.updateLabel}}</span></a>
+                    ><span
+                        class={{this.updateBadgeClass}}
+                      >{{this.updateLabel}}</span></a>
                   {{else}}
-                    <span class={{this.updateBadgeClass}}>{{this.updateLabel}}</span>
+                    <span
+                      class={{this.updateBadgeClass}}
+                    >{{this.updateLabel}}</span>
                   {{/if}}
                 </SkRow>
               </div>
 
               <div class="sk-support__split-col">
-                <h4 class="sk-support__subhead">{{i18n "sysaru_kit.admin.support.diagnostics.title"}}</h4>
+                <h4 class="sk-support__subhead">{{i18n
+                    "sysaru_kit.admin.support.diagnostics.title"
+                  }}</h4>
                 {{! One paragraph: what the report holds and the caution about
                     sending it are the same message. }}
                 <p class="sk-pcard__desc">{{i18n
@@ -354,7 +391,9 @@ export default class SkSupport extends Component {
                     class="btn-default btn-small"
                   />
                   {{#if this.reportDone}}
-                    <span class="sk-support__badge sk-support__badge--on">{{this.reportStateLabel}}</span>
+                    <span
+                      class="sk-support__badge sk-support__badge--on"
+                    >{{this.reportStateLabel}}</span>
                   {{/if}}
                 </div>
               </div>
@@ -365,14 +404,12 @@ export default class SkSupport extends Component {
                   (i18n "sysaru_kit.admin.support.plugin_details.description")
                 }}</p>
               <div class="sk-support__actions">
-                <a
-                  href="/safe-mode"
-                  class="btn btn-primary btn-small"
-                >{{i18n "sysaru_kit.admin.support.links.safe_mode"}}</a>
-                <a
-                  href="/logs"
-                  class="btn btn-default btn-small"
-                >{{i18n "sysaru_kit.admin.support.links.error_logs"}}</a>
+                <a href="/safe-mode" class="btn btn-primary btn-small">{{i18n
+                    "sysaru_kit.admin.support.links.safe_mode"
+                  }}</a>
+                <a href="/logs" class="btn btn-default btn-small">{{i18n
+                    "sysaru_kit.admin.support.links.error_logs"
+                  }}</a>
               </div>
             </div>
           </div>

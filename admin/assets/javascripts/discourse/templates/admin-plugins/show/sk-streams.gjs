@@ -1,4 +1,5 @@
 import SkStreams from "discourse/plugins/sysaru-kit/admin/components/sk-streams";
-<template>
+
+export default <template>
   <SkStreams @model={{@model}} @controller={{@controller}} />
 </template>

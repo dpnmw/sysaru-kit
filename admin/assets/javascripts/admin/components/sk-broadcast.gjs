@@ -53,27 +53,35 @@ function withLabels(fields, ns) {
 // `features` config section). Colors, fonts and images live on Design.
 export default class SkBroadcast extends Component {
   @service toasts;
+
   @tracked features = {};
   @tracked loaded = false;
   @tracked saving = false;
   @tracked dirty = false;
 
-  get toggles() {
-    return withLabels(TOGGLES, "sysaru_kit.admin.broadcast.fields");
-  }
-  get ctaFields() {
-    return withLabels(CTA_FIELDS, "sysaru_kit.admin.broadcast.fields");
-  }
+  featureValue = (key) => this.features[key] ?? "";
+
+  toggleValue = (key) => (this.features[key] ?? "false") === "true";
 
   constructor() {
     super(...arguments);
     this.load();
   }
 
+  get toggles() {
+    return withLabels(TOGGLES, "sysaru_kit.admin.broadcast.fields");
+  }
+
+  get ctaFields() {
+    return withLabels(CTA_FIELDS, "sysaru_kit.admin.broadcast.fields");
+  }
+
   async load() {
     try {
       const f = await ajax(`${BASE}/features.json`);
-      this.features = Object.fromEntries(f.configs.map((c) => [c.key, c.value]));
+      this.features = Object.fromEntries(
+        f.configs.map((c) => [c.key, c.value])
+      );
       this.dirty = false;
     } catch (err) {
       popupAjaxError(err);
@@ -81,9 +89,6 @@ export default class SkBroadcast extends Component {
       this.loaded = true;
     }
   }
-
-  featureValue = (key) => this.features[key] ?? "";
-  toggleValue = (key) => (this.features[key] ?? "false") === "true";
 
   @action
   setToggle(key, checked) {
@@ -123,14 +128,28 @@ export default class SkBroadcast extends Component {
       @descriptionLabel="sysaru_kit.admin.broadcast_description"
     >
       <:icon>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9c3.9 3.9 3.9 10.2 0 14.2"/><circle cx="12" cy="12" r="2"/></svg>
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+        ><path
+            d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9c3.9 3.9 3.9 10.2 0 14.2"
+          /><circle cx="12" cy="12" r="2" /></svg>
       </:icon>
       <:content>
         {{#if this.loaded}}
           <div class="sk-pcard sk-pcard--settings">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.broadcast.features_title"}}</h3>
-              <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.broadcast.features_description"}}</p>
+              <h3 class="sk-pcard__heading">{{i18n
+                  "sysaru_kit.admin.broadcast.features_title"
+                }}</h3>
+              <p class="sk-pcard__desc">{{i18n
+                  "sysaru_kit.admin.broadcast.features_description"
+                }}</p>
               {{#each this.toggles as |t|}}
                 <SkRow @title={{t.title}} @desc={{t.desc}}>
                   <SkToggle
@@ -144,7 +163,9 @@ export default class SkBroadcast extends Component {
 
           <div class="sk-pcard sk-pcard--community">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.broadcast.cta_title"}}</h3>
+              <h3 class="sk-pcard__heading">{{i18n
+                  "sysaru_kit.admin.broadcast.cta_title"
+                }}</h3>
               {{#each this.ctaFields as |f|}}
                 <SkRow @title={{f.title}} @desc={{f.desc}}>
                   <input
@@ -163,9 +184,15 @@ export default class SkBroadcast extends Component {
               class="btn btn-primary"
               disabled={{this.saving}}
               {{on "click" this.save}}
-            >{{if this.saving (i18n "sysaru_kit.admin.broadcast.saving") (i18n "sysaru_kit.admin.broadcast.save")}}</button>
+            >{{if
+                this.saving
+                (i18n "sysaru_kit.admin.broadcast.saving")
+                (i18n "sysaru_kit.admin.broadcast.save")
+              }}</button>
             {{#if this.dirty}}
-              <span class="sk-status-pill sk-status-pill--warn">{{i18n "sysaru_kit.admin.broadcast.unsaved"}}</span>
+              <span class="sk-status-pill sk-status-pill--warn">{{i18n
+                  "sysaru_kit.admin.broadcast.unsaved"
+                }}</span>
             {{/if}}
           </div>
         {{/if}}

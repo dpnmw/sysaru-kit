@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { trustHTML } from "@ember/template";
-import DPageSubheader from "discourse/components/d-page-subheader";
+import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import { i18n } from "discourse-i18n";
 
 // The two footer links. Kept out of the locale files so a translator never
@@ -40,7 +40,9 @@ export default class SkPageLayout extends Component {
       <div class="sk-page__footer">
         <div class="sk-page__footer-divider"></div>
         <p class="sk-page__footer-text">
-          {{trustHTML (i18n "sysaru_kit.admin.footer.powered_by" url=SYSARU_URL)}}
+          {{trustHTML
+            (i18n "sysaru_kit.admin.footer.powered_by" url=SYSARU_URL)
+          }}
           {{i18n "sysaru_kit.admin.tagline"}}
         </p>
         <p class="sk-page__footer-copy">

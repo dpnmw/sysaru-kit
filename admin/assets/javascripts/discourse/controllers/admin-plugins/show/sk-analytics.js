@@ -1,7 +1,7 @@
 import { tracked } from "@glimmer/tracking";
 import Controller from "@ember/controller";
 import { action } from "@ember/object";
-import { htmlSafe } from "@ember/template";
+import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 
@@ -92,7 +92,7 @@ function lineChart(series, label) {
     last = `<circle class="sk-an-dot" cx="${x}" cy="${y}" r="3.5"/>`;
   }
 
-  return htmlSafe(
+  return trustHTML(
     `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${out}` +
       `<path class="sk-an-area" d="${area}"/><path class="sk-an-line" d="${path}"/>${last}</svg>`
   );
@@ -112,7 +112,7 @@ function barChart(series, label) {
     const cls = i === count - 1 ? "sk-an-bar sk-an-bar--accent" : "sk-an-bar";
     bars += `<rect class="${cls}" x="${x.toFixed(1)}" y="${(PAD.top + h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5"/>`;
   });
-  return htmlSafe(
+  return trustHTML(
     `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${out}${bars}</svg>`
   );
 }
@@ -124,7 +124,7 @@ function ringDash(percent) {
 }
 
 function widthStyle(value, max) {
-  return htmlSafe(`width: ${max > 0 ? ((value / max) * 100).toFixed(1) : 0}%`);
+  return trustHTML(`width: ${max > 0 ? ((value / max) * 100).toFixed(1) : 0}%`);
 }
 
 function rows(entries) {
@@ -137,10 +137,9 @@ function rows(entries) {
 }
 
 export default class SkAnalyticsController extends Controller {
-  @tracked _report = null;
   @tracked isLoading = false;
-
   ranges = [7, 30, 90];
+  @tracked _report = null;
 
   get report() {
     return this._report ?? this.model ?? {};
@@ -235,7 +234,10 @@ export default class SkAnalyticsController extends Controller {
   get roomRows() {
     const list = this.report.rooms ?? [];
     const max = Math.max(...list.map((r) => r.hours), 0);
-    return list.map((room) => ({ ...room, style: widthStyle(room.hours, max) }));
+    return list.map((room) => ({
+      ...room,
+      style: widthStyle(room.hours, max),
+    }));
   }
 
   get onTimeDash() {

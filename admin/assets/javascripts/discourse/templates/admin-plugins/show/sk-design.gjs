@@ -1,4 +1,5 @@
 import SkDesign from "discourse/plugins/sysaru-kit/admin/components/sk-design";
-<template>
+
+export default <template>
   <SkDesign @model={{@model}} @controller={{@controller}} />
 </template>

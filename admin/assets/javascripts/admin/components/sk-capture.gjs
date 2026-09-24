@@ -1,15 +1,15 @@
 import Component from "@glimmer/component";
-import { trustHTML } from "@ember/template";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { eq } from "truth-helpers";
-import DButton from "discourse/components/d-button";
+import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
-import { i18n } from "discourse-i18n";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { eq, not } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
+import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
 
 const BASE = "/admin/plugins/sysaru-kit/capture";
@@ -33,6 +33,46 @@ export default class SkCapture extends Component {
   @tracked scene = "full";
   @tracked loading = true;
   @tracked busy = false;
+
+  // so one key serves every scene rather than needing a key per scene.
+  urlFor = (key) => {
+    if (!key.url) {
+      return "";
+    }
+    const url = new URL(key.url, window.location.origin);
+    url.searchParams.set("layout", this.layout);
+    url.searchParams.delete("bg");
+    url.searchParams.delete("only");
+
+    const scene = this.sceneInfo;
+    if (scene && scene.name !== "full") {
+      url.searchParams.set("bg", "transparent");
+      if (scene.keep) {
+        url.searchParams.set("only", scene.keep.join(","));
+      }
+    }
+    return url.toString();
+  };
+
+  // The server builds each URL with the default scene; the pickers rewrite it
+  connectedLabel = (room) => {
+    if (room.connected === null || room.connected === undefined) {
+      return i18n("sysaru_kit.admin.capture.connection_unknown");
+    }
+    if (room.connected === 0) {
+      return i18n("sysaru_kit.admin.capture.nothing_connected");
+    }
+    return i18n("sysaru_kit.admin.capture.connected", {
+      count: room.connected,
+    });
+  };
+
+  connectedState = (room) => {
+    if (room.connected === null || room.connected === undefined) {
+      return "unknown";
+    }
+    return room.connected > 0 ? "on" : "off";
+  };
 
   constructor() {
     super(...arguments);
@@ -58,44 +98,6 @@ export default class SkCapture extends Component {
   get sceneInfo() {
     return this.scenes.find((s) => s.name === this.scene) || null;
   }
-
-  // The server builds each URL with the default scene; the pickers rewrite it
-  // so one key serves every scene rather than needing a key per scene.
-  urlFor = (key) => {
-    if (!key.url) {
-      return "";
-    }
-    const url = new URL(key.url, window.location.origin);
-    url.searchParams.set("layout", this.layout);
-    url.searchParams.delete("bg");
-    url.searchParams.delete("only");
-
-    const scene = this.sceneInfo;
-    if (scene && scene.name !== "full") {
-      url.searchParams.set("bg", "transparent");
-      if (scene.keep) {
-        url.searchParams.set("only", scene.keep.join(","));
-      }
-    }
-    return url.toString();
-  };
-
-  connectedLabel = (room) => {
-    if (room.connected === null || room.connected === undefined) {
-      return i18n("sysaru_kit.admin.capture.connection_unknown");
-    }
-    if (room.connected === 0) {
-      return i18n("sysaru_kit.admin.capture.nothing_connected");
-    }
-    return i18n("sysaru_kit.admin.capture.connected", { count: room.connected });
-  };
-
-  connectedState = (room) => {
-    if (room.connected === null || room.connected === undefined) {
-      return "unknown";
-    }
-    return room.connected > 0 ? "on" : "off";
-  };
 
   @action
   setLayout(event) {
@@ -183,7 +185,23 @@ export default class SkCapture extends Component {
       @descriptionLabel="sysaru_kit.admin.capture_description"
     >
       <:icon>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ><polygon points="23 7 16 12 23 17 23 7" /><rect
+            x="1"
+            y="5"
+            width="15"
+            height="14"
+            rx="2"
+            ry="2"
+          /></svg>
       </:icon>
       <:content>
         {{#unless this.configured}}
@@ -195,15 +213,25 @@ export default class SkCapture extends Component {
 
         <div class="sk-pcard sk-pcard--settings">
           <div class="sk-pcard__body">
-            <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.capture.how_title"}}</h3>
-            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.capture.how_description"}}</p>
+            <h3 class="sk-pcard__heading">{{i18n
+                "sysaru_kit.admin.capture.how_title"
+              }}</h3>
+            <p class="sk-pcard__desc">{{i18n
+                "sysaru_kit.admin.capture.how_description"
+              }}</p>
             <ol class="sk-steps">
               <li>{{i18n "sysaru_kit.admin.capture.step_key"}}</li>
-              <li>{{trustHTML (i18n "sysaru_kit.admin.capture.step_browser")}}</li>
-              <li>{{trustHTML (i18n "sysaru_kit.admin.capture.step_audio")}}</li>
+              <li>{{trustHTML
+                  (i18n "sysaru_kit.admin.capture.step_browser")
+                }}</li>
+              <li>{{trustHTML
+                  (i18n "sysaru_kit.admin.capture.step_audio")
+                }}</li>
               <li>{{i18n "sysaru_kit.admin.capture.step_scenes"}}</li>
             </ol>
-            <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.capture.other_switchers"}}</p>
+            <p class="sk-pcard__desc">{{i18n
+                "sysaru_kit.admin.capture.other_switchers"
+              }}</p>
           </div>
         </div>
 
@@ -235,9 +263,9 @@ export default class SkCapture extends Component {
               <p class="sk-pcard__desc">{{this.sceneInfo.description}}</p>
             {{/if}}
             <p class="sk-pcard__desc">
-              Every scene except Full stage renders on transparency, so stack
-              it over your own background. A capture URL lets whoever holds it
-              hear the room, so treat it like a password.
+              Every scene except Full stage renders on transparency, so stack it
+              over your own background. A capture URL lets whoever holds it hear
+              the room, so treat it like a password.
             </p>
 
             {{#unless this.loading}}
@@ -247,43 +275,53 @@ export default class SkCapture extends Component {
                     <div class="sk-prow__title">
                       {{room.name}}
                       {{#if room.live}}
-                        <span class="sk-capture__tag">{{i18n "sysaru_kit.admin.capture.tag_on_air"}}</span>
+                        <span class="sk-capture__tag">{{i18n
+                            "sysaru_kit.admin.capture.tag_on_air"
+                          }}</span>
                       {{/if}}
-                      {{#unless room.livekit}}
+                      {{#if (not room.livekit)}}
                         <span
                           class="sk-capture__tag sk-capture__tag--dead"
-                        >{{i18n "sysaru_kit.admin.capture.tag_not_livekit"}}</span>
+                        >{{i18n
+                            "sysaru_kit.admin.capture.tag_not_livekit"
+                          }}</span>
                       {{else if (eq room.transport "mesh")}}
                         <span
                           class="sk-capture__tag sk-capture__tag--dead"
                         >{{i18n "sysaru_kit.admin.capture.tag_mesh"}}</span>
-                      {{/unless}}
+                      {{/if}}
                       <span
                         class="sk-capture__conn sk-capture__conn--{{this.connectedState
-                          room
-                        }}"
+                            room
+                          }}"
                       >{{this.connectedLabel room}}</span>
                     </div>
 
                     <div class="sk-capture__keys">
-                      {{#unless room.livekit}}
-                      <div class="sk-prow__desc">{{i18n "sysaru_kit.admin.capture.p2p_notice"}}</div>
-                    {{else if (eq room.transport "mesh")}}
-                      <div class="sk-prow__desc">{{i18n "sysaru_kit.admin.capture.mesh_notice"}}</div>
-                    {{/unless}}
-                    {{#each room.keys as |key|}}
+                      {{#if (not room.livekit)}}
+                        <div class="sk-prow__desc">{{i18n
+                            "sysaru_kit.admin.capture.p2p_notice"
+                          }}</div>
+                      {{else if (eq room.transport "mesh")}}
+                        <div class="sk-prow__desc">{{i18n
+                            "sysaru_kit.admin.capture.mesh_notice"
+                          }}</div>
+                      {{/if}}
+                      {{#each room.keys as |key|}}
                         <div class="sk-capture__key">
                           <div class="sk-capture__keyhead">
                             <strong>{{key.name}}</strong>
                             {{#if key.expired}}
                               <span
                                 class="sk-capture__tag sk-capture__tag--dead"
-                              >{{i18n "sysaru_kit.admin.capture.tag_expired"}}</span>
+                              >{{i18n
+                                  "sysaru_kit.admin.capture.tag_expired"
+                                }}</span>
                             {{else if key.expires_at}}
                               <span class="sk-capture__meta">{{i18n
-                                "sysaru_kit.admin.capture.expires"
-                                date=key.expires_at
-                              }}</span>
+                                  "sysaru_kit.admin.capture.expires"
+                                  date=key.expires_at
+                                }}</span>
                             {{/if}}
                           </div>
                           {{#unless key.expired}}
@@ -310,7 +348,9 @@ export default class SkCapture extends Component {
                           </div>
                         </div>
                       {{else}}
-                        <div class="sk-prow__desc">{{i18n "sysaru_kit.admin.capture.no_keys"}}</div>
+                        <div class="sk-prow__desc">{{i18n
+                            "sysaru_kit.admin.capture.no_keys"
+                          }}</div>
                       {{/each}}
                     </div>
                   </div>
@@ -326,7 +366,9 @@ export default class SkCapture extends Component {
                   </div>
                 </div>
               {{else}}
-                <p class="sk-pcard__desc">{{i18n "sysaru_kit.admin.capture.no_rooms"}}</p>
+                <p class="sk-pcard__desc">{{i18n
+                    "sysaru_kit.admin.capture.no_rooms"
+                  }}</p>
               {{/each}}
             {{/unless}}
           </div>

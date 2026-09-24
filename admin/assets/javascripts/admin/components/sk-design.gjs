@@ -14,11 +14,56 @@ import SkRow from "./sk-row";
 const BASE = "/admin/plugins/sysaru-kit/configs";
 
 const PRESETS = [
-  { name: "Sysaru", colors: { accent_color: "#d4af37", background_color_1: "#0f172a", background_color_2: "#1e293b", background_color_3: "#043f28", text_color: "#ffffff" } },
-  { name: "Spaces Purple", colors: { accent_color: "#c084fc", background_color_1: "#1a0b2e", background_color_2: "#3b1d5e", background_color_3: "#1e0f3d", text_color: "#ffffff" } },
-  { name: "Clubhouse Cream", colors: { accent_color: "#5c8a64", background_color_1: "#f2efe4", background_color_2: "#e8e2d0", background_color_3: "#ded5be", text_color: "#2b2b2b" } },
-  { name: "Midnight", colors: { accent_color: "#38bdf8", background_color_1: "#020617", background_color_2: "#0b1120", background_color_3: "#020617", text_color: "#e2e8f0" } },
-  { name: "Crimson", colors: { accent_color: "#f87171", background_color_1: "#1c0a0a", background_color_2: "#3f1212", background_color_3: "#180606", text_color: "#ffffff" } },
+  {
+    name: "Sysaru",
+    colors: {
+      accent_color: "#d4af37",
+      background_color_1: "#0f172a",
+      background_color_2: "#1e293b",
+      background_color_3: "#043f28",
+      text_color: "#ffffff",
+    },
+  },
+  {
+    name: "Spaces Purple",
+    colors: {
+      accent_color: "#c084fc",
+      background_color_1: "#1a0b2e",
+      background_color_2: "#3b1d5e",
+      background_color_3: "#1e0f3d",
+      text_color: "#ffffff",
+    },
+  },
+  {
+    name: "Clubhouse Cream",
+    colors: {
+      accent_color: "#5c8a64",
+      background_color_1: "#f2efe4",
+      background_color_2: "#e8e2d0",
+      background_color_3: "#ded5be",
+      text_color: "#2b2b2b",
+    },
+  },
+  {
+    name: "Midnight",
+    colors: {
+      accent_color: "#38bdf8",
+      background_color_1: "#020617",
+      background_color_2: "#0b1120",
+      background_color_3: "#020617",
+      text_color: "#e2e8f0",
+    },
+  },
+  {
+    name: "Crimson",
+    colors: {
+      accent_color: "#f87171",
+      background_color_1: "#1c0a0a",
+      background_color_2: "#3f1212",
+      background_color_3: "#180606",
+      text_color: "#ffffff",
+    },
+  },
 ];
 
 const COLOR_FIELDS = [
@@ -40,7 +85,10 @@ const TEXT_FIELDS = [
 const UPLOAD_FIELDS = [
   { key: "logo_url", id: "sk-logo-uploader" },
   { key: "background_image_url", id: "sk-background-image-uploader" },
-  { key: "background_image_vertical_url", id: "sk-background-image-vertical-uploader" },
+  {
+    key: "background_image_vertical_url",
+    id: "sk-background-image-vertical-uploader",
+  },
 ];
 
 function withLabels(fields) {
@@ -57,10 +105,22 @@ const BACKGROUND_STYLES = ["gradient", "solid"];
 // section). Feature switches live on Broadcast.
 export default class SkDesign extends Component {
   @service toasts;
+
   @tracked design = {};
   @tracked loaded = false;
   @tracked saving = false;
   @tracked dirty = false;
+
+  presets = PRESETS;
+
+  designValue = (key) => this.design[key] ?? "";
+
+  isBackgroundStyle = (s) => (this.design.background_style || "gradient") === s;
+
+  constructor() {
+    super(...arguments);
+    this.load();
+  }
 
   get colorFields() {
     return withLabels(COLOR_FIELDS);
@@ -73,17 +133,12 @@ export default class SkDesign extends Component {
   get uploadFields() {
     return withLabels(UPLOAD_FIELDS);
   }
-  presets = PRESETS;
+
   get backgroundStyleOptions() {
     return BACKGROUND_STYLES.map((value) => ({
       value,
       label: i18n(`sysaru_kit.admin.design.background_style.${value}`),
     }));
-  }
-
-  constructor() {
-    super(...arguments);
-    this.load();
   }
 
   async load() {
@@ -97,9 +152,6 @@ export default class SkDesign extends Component {
       this.loaded = true;
     }
   }
-
-  designValue = (key) => this.design[key] ?? "";
-  isBackgroundStyle = (s) => (this.design.background_style || "gradient") === s;
 
   @action
   setDesign(key, event) {
@@ -167,13 +219,29 @@ export default class SkDesign extends Component {
       @descriptionLabel="sysaru_kit.admin.design_description"
     >
       <:icon>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 100 20 2 2 0 002-2v-1a2 2 0 012-2h1a5 5 0 005-5A10 10 0 0012 2z"/><circle cx="7" cy="11" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="9" r="1"/></svg>
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+        ><path
+            d="M12 2a10 10 0 100 20 2 2 0 002-2v-1a2 2 0 012-2h1a5 5 0 005-5A10 10 0 0012 2z"
+          /><circle cx="7" cy="11" r="1" /><circle
+            cx="11"
+            cy="7"
+            r="1"
+          /><circle cx="16" cy="9" r="1" /></svg>
       </:icon>
       <:content>
         {{#if this.loaded}}
           <div class="sk-pcard sk-pcard--community">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">{{i18n "sysaru_kit.admin.design.heading"}}</h3>
+              <h3 class="sk-pcard__heading">{{i18n
+                  "sysaru_kit.admin.design.heading"
+                }}</h3>
               <div class="sk-preset-row">
                 {{#each this.presets as |p|}}
                   <button
@@ -247,9 +315,15 @@ export default class SkDesign extends Component {
               class="btn btn-primary"
               disabled={{this.saving}}
               {{on "click" this.save}}
-            >{{if this.saving (i18n "sysaru_kit.admin.design.saving") (i18n "sysaru_kit.admin.design.save")}}</button>
+            >{{if
+                this.saving
+                (i18n "sysaru_kit.admin.design.saving")
+                (i18n "sysaru_kit.admin.design.save")
+              }}</button>
             {{#if this.dirty}}
-              <span class="sk-status-pill sk-status-pill--warn">{{i18n "sysaru_kit.admin.design.unsaved"}}</span>
+              <span class="sk-status-pill sk-status-pill--warn">{{i18n
+                  "sysaru_kit.admin.design.unsaved"
+                }}</span>
             {{/if}}
           </div>
         {{/if}}
