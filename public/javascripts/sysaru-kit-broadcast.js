@@ -31,6 +31,23 @@
   var audioElements = {};
 
   var DIRECTORY_INTERVAL_MS = 4000;
+  var RATE_LIMIT_PAUSE_MS = 30000;
+  var feedsPausedUntil = 0;
+
+  function feedFetch(url) {
+    if (Date.now() < feedsPausedUntil) {
+      return Promise.reject(new Error("paused"));
+    }
+    return fetch(url, { credentials: "include" }).then(function (r) {
+      if (r.status === 429) {
+        var wait = parseInt(r.headers.get("Retry-After"), 10);
+        feedsPausedUntil = Date.now() + (wait > 0 ? wait * 1000 : RATE_LIMIT_PAUSE_MS);
+        throw new Error("rate limited");
+      }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
 
   var $ = function (id) {
     return document.getElementById(id);
@@ -118,10 +135,7 @@
   //    metadata. Also covers presence-only people (mesh, mid-connect). ──
   function refreshDirectory() {
     if (!boot.participants_url) return;
-    fetch(boot.participants_url, { credentials: "include" })
-      .then(function (r) {
-        return r.json();
-      })
+    feedFetch(boot.participants_url)
       .then(function (data) {
         var fresh = {};
         (data.participants || []).forEach(function (p) {
@@ -152,10 +166,7 @@
 
   function refreshChat() {
     if (!FEATURES.chat_ticker || !boot.chat_url) return;
-    fetch(boot.chat_url, { credentials: "include" })
-      .then(function (r) {
-        return r.json();
-      })
+    feedFetch(boot.chat_url)
       .then(function (data) {
         tickerMessages = data.messages || [];
         if (PREVIEW && !tickerMessages.length) {
