@@ -7,6 +7,7 @@ import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
+import guardUnsavedChanges from "../lib/sk-unsaved-guard";
 import SkPageLayout from "./sk-page-layout";
 import SkRow from "./sk-row";
 import SkToggle from "./sk-toggle";
@@ -65,6 +66,7 @@ export default class SkBroadcast extends Component {
 
   constructor() {
     super(...arguments);
+    guardUnsavedChanges(this, () => this.dirty);
     this.load();
   }
 

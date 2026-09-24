@@ -3,6 +3,10 @@ en:
     sysaru_kit:
       admin:
         streams:
+          settings_saved: "%{room} stream settings saved"
+          on_air_toast: "%{room} is on air"
+          stopped_toast: "%{room} stream stopped"
+          stop_confirm: "Stop the broadcast for %{room}? Every destination loses the stream."
           not_configured: "LiveKit is not configured. Set the Discourse Voice LiveKit URL, key and secret before going live."
           back: "Back to Streams"
           on_air: "ON AIR (%{layout})"
@@ -143,6 +147,22 @@ en:
             grid: "Grid"
             vertical: "Vertical"
         analytics:
+          no_broadcasts_yet: "No broadcasts have been recorded yet."
+          first_broadcast_on: "The first broadcast was on %{date}. Earlier days show no data."
+          chart:
+            today: "Today"
+            days_ago:
+              one: "%{count}d ago"
+              other: "%{count}d ago"
+          end_reasons:
+            stopped: "Stopped by a host"
+            completed: "Completed"
+            live: "Still live"
+            failed: "Failed"
+            lost: "Lost by LiveKit"
+            limit_reached: "Egress limit reached"
+            aborted: "Aborted"
+            unknown: "Never reached LiveKit"
           range_label: "Date range"
           range_days: "%{count} days"
           glance_title: "At a Glance"
@@ -287,6 +307,13 @@ en:
           revoke: "Revoke"
           add_key: "Add key"
         design:
+          preset_names:
+            crimson: "Crimson"
+            midnight: "Midnight"
+            clubhouse_cream: "Clubhouse Cream"
+            spaces_purple: "Spaces Purple"
+            sysaru: "Sysaru"
+          images_title: "Images"
           heading: "Look & Branding"
           background_style:
             title: "Background Style"

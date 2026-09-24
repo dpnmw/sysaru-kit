@@ -7,9 +7,11 @@ import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { clipboardCopy } from "discourse/lib/utilities";
 import { eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import SkCaptureKeyModal from "./sk-capture-key-modal";
 import SkPageLayout from "./sk-page-layout";
 
 const BASE = "/admin/plugins/sysaru-kit/capture";
@@ -21,6 +23,7 @@ const BASE = "/admin/plugins/sysaru-kit/capture";
 // the encoding.
 export default class SkCapture extends Component {
   @service dialog;
+  @service modal;
   @service toasts;
 
   @tracked rooms = [];
@@ -34,6 +37,7 @@ export default class SkCapture extends Component {
   @tracked loading = true;
   @tracked busy = false;
 
+  // The server builds each URL with the default scene; the pickers rewrite it
   // so one key serves every scene rather than needing a key per scene.
   urlFor = (key) => {
     if (!key.url) {
@@ -54,7 +58,6 @@ export default class SkCapture extends Component {
     return url.toString();
   };
 
-  // The server builds each URL with the default scene; the pickers rewrite it
   connectedLabel = (room) => {
     if (room.connected === null || room.connected === undefined) {
       return i18n("sysaru_kit.admin.capture.connection_unknown");
@@ -114,20 +117,13 @@ export default class SkCapture extends Component {
     if (this.busy) {
       return;
     }
-    const name = window.prompt(
-      i18n("sysaru_kit.admin.capture.prompt_name", { room: room.name }),
-      "OBS"
-    );
-    if (name === null) {
+    const result = await this.modal.show(SkCaptureKeyModal, {
+      model: { roomName: room.name },
+    });
+    if (!result?.name) {
       return;
     }
-    const days = window.prompt(
-      i18n("sysaru_kit.admin.capture.prompt_expiry"),
-      ""
-    );
-    if (days === null) {
-      return;
-    }
+    const { name, days } = result;
 
     this.busy = true;
     try {
@@ -166,7 +162,7 @@ export default class SkCapture extends Component {
   @action
   async copy(key) {
     try {
-      await navigator.clipboard.writeText(this.urlFor(key));
+      await clipboardCopy(this.urlFor(key));
       this.toasts.success({
         data: { message: i18n("sysaru_kit.admin.capture.url_copied") },
         duration: 2000,

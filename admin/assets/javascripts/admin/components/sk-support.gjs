@@ -4,7 +4,9 @@ import { action } from "@ember/object";
 import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { clipboardCopy } from "discourse/lib/utilities";
+import { deliverBlobDownload } from "discourse/lib/download-blob";
+import getURL from "discourse/lib/get-url";
+import { clipboardCopyAsync } from "discourse/lib/utilities";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
@@ -148,7 +150,7 @@ export default class SkSupport extends Component {
   }
 
   get updatePageUrl() {
-    return this.repoId ? `${UPDATE_PAGE}/${this.repoId}` : UPDATE_PAGE;
+    return getURL(this.repoId ? `${UPDATE_PAGE}/${this.repoId}` : UPDATE_PAGE);
   }
 
   get commitsUrl() {
@@ -186,7 +188,11 @@ export default class SkSupport extends Component {
   async copyReport() {
     this.reportState = "working";
     try {
-      await clipboardCopy(await this.fetchReport());
+      await clipboardCopyAsync(() =>
+        this.fetchReport().then(
+          (text) => new Blob([text], { type: "text/plain" })
+        )
+      );
       this.reportState = "copied";
     } catch (e) {
       this.reportState = "failed";
@@ -200,16 +206,14 @@ export default class SkSupport extends Component {
   async downloadReport() {
     this.reportState = "working";
     try {
-      const url = URL.createObjectURL(
-        new Blob([await this.fetchReport()], { type: "application/json" })
+      await deliverBlobDownload(
+        new Blob([await this.fetchReport()], { type: "application/json" }),
+        {
+          fallbackFilename: `sysaru-kit-diagnostics-${new Date()
+            .toISOString()
+            .slice(0, 10)}.json`,
+        }
       );
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `sysaru-kit-diagnostics-${new Date()
-        .toISOString()
-        .slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
       this.reportState = "downloaded";
     } catch (e) {
       this.reportState = "failed";
@@ -404,12 +408,14 @@ export default class SkSupport extends Component {
                   (i18n "sysaru_kit.admin.support.plugin_details.description")
                 }}</p>
               <div class="sk-support__actions">
-                <a href="/safe-mode" class="btn btn-primary btn-small">{{i18n
-                    "sysaru_kit.admin.support.links.safe_mode"
-                  }}</a>
-                <a href="/logs" class="btn btn-default btn-small">{{i18n
-                    "sysaru_kit.admin.support.links.error_logs"
-                  }}</a>
+                <a
+                  href={{getURL "/safe-mode"}}
+                  class="btn btn-primary btn-small"
+                >{{i18n "sysaru_kit.admin.support.links.safe_mode"}}</a>
+                <a
+                  href={{getURL "/logs"}}
+                  class="btn btn-default btn-small"
+                >{{i18n "sysaru_kit.admin.support.links.error_logs"}}</a>
               </div>
             </div>
           </div>

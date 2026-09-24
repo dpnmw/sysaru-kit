@@ -5,6 +5,7 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import getURL from "discourse/lib/get-url";
 import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
@@ -60,7 +61,9 @@ export default class SkPreview extends Component {
     if (!this.room) {
       return null;
     }
-    return `/sysaru-kit/broadcast/${this.room.slug}?layout=${this.layout}&r=${this.reloadKey}`;
+    return getURL(
+      `/sysaru-kit/broadcast/${encodeURIComponent(this.room.slug)}?layout=${this.layout}&r=${this.reloadKey}`
+    );
   }
 
   get isVertical() {

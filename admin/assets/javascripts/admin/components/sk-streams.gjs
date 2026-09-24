@@ -6,6 +6,7 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import getURL from "discourse/lib/get-url";
 import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 import SkPageLayout from "./sk-page-layout";
@@ -49,6 +50,7 @@ const END_REASONS = [
 // persists destinations, layout and schedule WITHOUT going live; Go Live
 // stays a separate, deliberate action inside the same card.
 export default class SkStreams extends Component {
+  @service dialog;
   @service toasts;
 
   @tracked data = null;
@@ -64,7 +66,9 @@ export default class SkStreams extends Component {
   layouts = ["speaker", "grid", "vertical"];
 
   previewUrl = (room, layout) =>
-    `/sysaru-kit/broadcast/${room.slug}?layout=${layout || "speaker"}`;
+    getURL(
+      `/sysaru-kit/broadcast/${encodeURIComponent(room.slug)}?layout=${layout || "speaker"}`
+    );
 
   layoutFor = (room) =>
     this.layoutByRoom[room.id] ?? room.layout ?? room.saved_layout ?? "speaker";
@@ -134,12 +138,12 @@ export default class SkStreams extends Component {
       ? i18n(`sysaru_kit.admin.streams.end_reasons.${h.end_reason}`)
       : h.end_reason || "";
 
-  // Labels resolve at render. These constants are evaluated when the file is
   constructor() {
     super(...arguments);
     this.load();
   }
 
+  // Labels resolve at render. These constants are evaluated when the file is
   // imported, which can be before the locale is loaded.
   get layoutOptions() {
     return this.layouts.map((value) => ({
@@ -282,11 +286,15 @@ export default class SkStreams extends Component {
       if (this.scheduleAt) {
         await ajax(`${BASE}/${room.id}/schedule.json`, {
           type: "PUT",
-          data: { starts_at: this.scheduleAt },
+          data: { starts_at: new Date(this.scheduleAt).toISOString() },
         });
       }
       this.toasts.success({
-        data: { message: `${room.name} stream settings saved` },
+        data: {
+          message: i18n("sysaru_kit.admin.streams.settings_saved", {
+            room: room.name,
+          }),
+        },
         duration: 3000,
       });
       this.edits = { ...this.edits, [room.id]: {} };
@@ -323,7 +331,11 @@ export default class SkStreams extends Component {
         },
       });
       this.toasts.success({
-        data: { message: `${room.name} is on air` },
+        data: {
+          message: i18n("sysaru_kit.admin.streams.on_air_toast", {
+            room: room.name,
+          }),
+        },
         duration: 3000,
       });
       this.edits = { ...this.edits, [room.id]: {} };
@@ -337,12 +349,25 @@ export default class SkStreams extends Component {
   }
 
   @action
-  async stop(room) {
+  stop(room) {
+    this.dialog.yesNoConfirm({
+      message: i18n("sysaru_kit.admin.streams.stop_confirm", {
+        room: room.name,
+      }),
+      didConfirm: () => this.#stop(room),
+    });
+  }
+
+  async #stop(room) {
     this.busyId = room.id;
     try {
       await ajax(`${BASE}/${room.id}/stop.json`, { type: "POST" });
       this.toasts.success({
-        data: { message: `${room.name} stream stopped` },
+        data: {
+          message: i18n("sysaru_kit.admin.streams.stopped_toast", {
+            room: room.name,
+          }),
+        },
         duration: 3000,
       });
       await this.load();

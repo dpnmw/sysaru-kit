@@ -7,4 +7,10 @@ export default class SkAnalyticsRoute extends DiscourseRoute {
       data: { days: 30 },
     });
   }
+
+  resetController(controller, isExiting) {
+    if (isExiting) {
+      controller.resetState();
+    }
+  }
 }

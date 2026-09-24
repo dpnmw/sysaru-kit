@@ -8,6 +8,7 @@ import UppyImageUploader from "discourse/components/uppy-image-uploader";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
+import guardUnsavedChanges from "../lib/sk-unsaved-guard";
 import SkPageLayout from "./sk-page-layout";
 import SkRow from "./sk-row";
 
@@ -15,7 +16,7 @@ const BASE = "/admin/plugins/sysaru-kit/configs";
 
 const PRESETS = [
   {
-    name: "Sysaru",
+    key: "sysaru",
     colors: {
       accent_color: "#d4af37",
       background_color_1: "#0f172a",
@@ -25,7 +26,7 @@ const PRESETS = [
     },
   },
   {
-    name: "Spaces Purple",
+    key: "spaces_purple",
     colors: {
       accent_color: "#c084fc",
       background_color_1: "#1a0b2e",
@@ -35,7 +36,7 @@ const PRESETS = [
     },
   },
   {
-    name: "Clubhouse Cream",
+    key: "clubhouse_cream",
     colors: {
       accent_color: "#5c8a64",
       background_color_1: "#f2efe4",
@@ -45,7 +46,7 @@ const PRESETS = [
     },
   },
   {
-    name: "Midnight",
+    key: "midnight",
     colors: {
       accent_color: "#38bdf8",
       background_color_1: "#020617",
@@ -55,7 +56,7 @@ const PRESETS = [
     },
   },
   {
-    name: "Crimson",
+    key: "crimson",
     colors: {
       accent_color: "#f87171",
       background_color_1: "#1c0a0a",
@@ -111,15 +112,21 @@ export default class SkDesign extends Component {
   @tracked saving = false;
   @tracked dirty = false;
 
-  presets = PRESETS;
-
   designValue = (key) => this.design[key] ?? "";
 
   isBackgroundStyle = (s) => (this.design.background_style || "gradient") === s;
 
   constructor() {
     super(...arguments);
+    guardUnsavedChanges(this, () => this.dirty);
     this.load();
+  }
+
+  get presets() {
+    return PRESETS.map((preset) => ({
+      ...preset,
+      name: i18n(`sysaru_kit.admin.design.preset_names.${preset.key}`),
+    }));
   }
 
   get colorFields() {
@@ -291,7 +298,9 @@ export default class SkDesign extends Component {
 
           <div class="sk-pcard sk-pcard--settings">
             <div class="sk-pcard__body">
-              <h3 class="sk-pcard__heading">Images</h3>
+              <h3 class="sk-pcard__heading">{{i18n
+                  "sysaru_kit.admin.design.images_title"
+                }}</h3>
               {{#each this.uploadFields as |u|}}
                 <SkRow @title={{u.title}} @desc={{u.desc}}>
                   {{! for_site_setting keeps the upload public (secure: false):

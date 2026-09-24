@@ -4,35 +4,33 @@ import { action } from "@ember/object";
 import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { escapeExpression } from "discourse/lib/utilities";
+import { i18n } from "discourse-i18n";
 
 const W = 460;
 const H = 190;
 const PAD = { left: 38, right: 8, top: 10, bottom: 24 };
 
-const PLATFORM_LABELS = {
-  youtube: "YouTube",
-  facebook: "Facebook",
-  twitch: "Twitch",
-  kick: "Kick",
-  custom: "Custom RTMP",
-};
+const PLATFORMS = ["youtube", "facebook", "twitch", "kick", "custom"];
 
-const LAYOUT_LABELS = {
-  speaker: "Speaker",
-  grid: "Grid",
-  vertical: "Vertical",
-};
+function platformLabel(key) {
+  return PLATFORMS.includes(key)
+    ? i18n(`sysaru_kit.admin.streams.platforms.${key}.label`)
+    : key;
+}
+
+const LAYOUTS = ["speaker", "grid", "vertical"];
 
 // Order and wording for how broadcasts ended. The first two are clean ends.
-const REASON_LABELS = [
-  ["stopped", "Stopped by a host"],
-  ["completed", "Completed"],
-  ["live", "Still live"],
-  ["failed", "Failed"],
-  ["lost", "Lost by LiveKit"],
-  ["limit_reached", "Egress limit reached"],
-  ["aborted", "Aborted"],
-  ["unknown", "Never reached LiveKit"],
+const REASONS = [
+  "stopped",
+  "completed",
+  "live",
+  "failed",
+  "lost",
+  "limit_reached",
+  "aborted",
+  "unknown",
 ];
 
 // Rounds the axis top so the four gridlines land on whole, readable steps.
@@ -47,7 +45,11 @@ function niceMax(value) {
 
 function daysAgo(i, count) {
   const ago = count - 1 - i;
-  return ago === 0 ? "Today" : `${ago}d ago`;
+  return escapeExpression(
+    ago === 0
+      ? i18n("sysaru_kit.admin.analytics.chart.today")
+      : i18n("sysaru_kit.admin.analytics.chart.days_ago", { count: ago })
+  );
 }
 
 // Gridlines, the value axis, and labels under the first, middle and last
@@ -93,7 +95,7 @@ function lineChart(series, label) {
   }
 
   return trustHTML(
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${out}` +
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeExpression(label)}">${out}` +
       `<path class="sk-an-area" d="${area}"/><path class="sk-an-line" d="${path}"/>${last}</svg>`
   );
 }
@@ -113,7 +115,7 @@ function barChart(series, label) {
     bars += `<rect class="${cls}" x="${x.toFixed(1)}" y="${(PAD.top + h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5"/>`;
   });
   return trustHTML(
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${out}${bars}</svg>`
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeExpression(label)}">${out}${bars}</svg>`
   );
 }
 
@@ -145,6 +147,10 @@ export default class SkAnalyticsController extends Controller {
     return this._report ?? this.model ?? {};
   }
 
+  resetState() {
+    this._report = null;
+  }
+
   get days() {
     return this.report.days ?? 30;
   }
@@ -171,17 +177,21 @@ export default class SkAnalyticsController extends Controller {
     const earliest = this.report.earliest_broadcast;
     const first = this.report.dates?.[0];
     if (!earliest) {
-      return "No broadcasts have been recorded yet.";
+      return i18n("sysaru_kit.admin.analytics.no_broadcasts_yet");
     }
     if (first && earliest > first) {
-      return `The first broadcast was on ${earliest}. Earlier days show no data.`;
+      return i18n("sysaru_kit.admin.analytics.first_broadcast_on", {
+        date: earliest,
+      });
     }
     return null;
   }
 
   get failurePercent() {
     const value = this.glance.failure_percent;
-    return typeof value === "number" ? `${value}%` : "No data";
+    return typeof value === "number"
+      ? `${value}%`
+      : i18n("sysaru_kit.admin.analytics.no_data");
   }
 
   get hasActivity() {
@@ -194,19 +204,22 @@ export default class SkAnalyticsController extends Controller {
   get broadcastsChart() {
     return barChart(
       this.activity.broadcasts_series ?? [],
-      "Broadcasts started per day"
+      i18n("sysaru_kit.admin.analytics.per_day")
     );
   }
 
   get hoursChart() {
-    return lineChart(this.activity.hours_series ?? [], "Hours live per day");
+    return lineChart(
+      this.activity.hours_series ?? [],
+      i18n("sysaru_kit.admin.analytics.hours_per_day")
+    );
   }
 
   get destinationRows() {
     const list = this.report.destinations?.rows ?? [];
     const max = Math.max(...list.map((r) => r.broadcasts), 0);
     return list.map((r) => ({
-      label: PLATFORM_LABELS[r.platform] ?? r.platform,
+      label: platformLabel(r.platform),
       broadcasts: r.broadcasts,
       hours: r.hours,
       style: widthStyle(r.broadcasts, max),
@@ -220,8 +233,8 @@ export default class SkAnalyticsController extends Controller {
   get layoutRows() {
     const layouts = this.report.layouts ?? {};
     return rows(
-      Object.keys(LAYOUT_LABELS).map((key) => [
-        LAYOUT_LABELS[key],
+      LAYOUTS.map((key) => [
+        i18n(`sysaru_kit.admin.streams.layouts.${key}`),
         layouts[key] || 0,
       ])
     );
@@ -246,7 +259,9 @@ export default class SkAnalyticsController extends Controller {
 
   get onTimePercent() {
     const value = this.schedules.on_time_percent;
-    return typeof value === "number" ? `${value}%` : "No data";
+    return typeof value === "number"
+      ? `${value}%`
+      : i18n("sysaru_kit.admin.analytics.no_data");
   }
 
   get upcomingRows() {
@@ -265,8 +280,8 @@ export default class SkAnalyticsController extends Controller {
   get reasonRows() {
     const reasons = this.reliability.reasons ?? {};
     return rows(
-      REASON_LABELS.filter(([key]) => reasons[key] > 0).map(([key, label]) => [
-        label,
+      REASONS.filter((key) => reasons[key] > 0).map((key) => [
+        i18n(`sysaru_kit.admin.analytics.end_reasons.${key}`),
         reasons[key],
       ])
     );

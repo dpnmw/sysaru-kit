@@ -1416,3 +1416,19 @@
     filter: brightness(0.95);
   }
 }
+
+.sk-capture-key-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.sk-capture-key-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+
+  input {
+    width: 100%;
+  }
+}
