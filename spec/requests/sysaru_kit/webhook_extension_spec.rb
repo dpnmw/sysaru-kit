@@ -2,10 +2,10 @@
 
 require_relative "../../plugin_helper"
 
-# Kit rides Voice's webhook endpoint; this proves a verified egress_ended
-# reaches BroadcastManager without touching Voice's own handling.
+# Kit rides Live's webhook endpoint; this proves a verified egress_ended
+# reaches BroadcastManager without touching Live's own handling.
 RSpec.describe "sysaru-kit webhook extension" do
-  fab!(:room) { Fabricate(:voice_room) }
+  fab!(:room) { Fabricate(:live_room) }
 
   before { enable_sysaru_kit! }
 
@@ -13,11 +13,11 @@ RSpec.describe "sysaru-kit webhook extension" do
     body = event.to_json
     token =
       JWT.encode(
-        { iss: SiteSetting.voice_livekit_api_key, sha256: Digest::SHA256.base64digest(body) },
-        SiteSetting.voice_livekit_api_secret,
+        { iss: SiteSetting.live_livekit_api_key, sha256: Digest::SHA256.base64digest(body) },
+        SiteSetting.live_livekit_api_secret,
         "HS256",
       )
-    post "/voice/livekit/webhook",
+    post "/live/livekit/webhook",
          params: body,
          headers: {
            "CONTENT_TYPE" => "application/json",
@@ -31,7 +31,7 @@ RSpec.describe "sysaru-kit webhook extension" do
       event: "egress_ended",
       egress_info: {
         egress_id: "EG_K",
-        room_name: Voice::Livekit.room_name(room),
+        room_name: Live::Livekit.room_name(room),
         status: "EGRESS_COMPLETE",
       },
     )
@@ -46,7 +46,7 @@ RSpec.describe "sysaru-kit webhook extension" do
       event: "egress_ended",
       egress_info: {
         egress_id: "EG_VOICE",
-        room_name: Voice::Livekit.room_name(room),
+        room_name: Live::Livekit.room_name(room),
         status: "EGRESS_COMPLETE",
       },
     )

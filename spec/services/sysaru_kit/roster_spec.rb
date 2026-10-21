@@ -3,14 +3,14 @@
 require_relative "../../plugin_helper"
 
 RSpec.describe SysaruKit::Roster do
-  fab!(:room) { Fabricate(:voice_room, slug: "watercooler") }
+  fab!(:room) { Fabricate(:live_room, slug: "watercooler") }
 
   before { enable_sysaru_kit! }
 
   describe "ticker text" do
     let(:prefix) { described_class.opener_prefix(room) }
 
-    it "rebuilds Voice's thread opener wrapper from the locale" do
+    it "rebuilds Live's thread opener wrapper from the locale" do
       expect(prefix).to eq("In #watercooler::room - ")
     end
 

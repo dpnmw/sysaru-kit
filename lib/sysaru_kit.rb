@@ -8,15 +8,15 @@ module ::SysaruKit
     SiteSetting.sysaru_kit_enabled
   end
 
-  # Discourse Voice is the core plugin (plugins/voice in discourse/discourse).
-  # Kit is an addon: without Voice there are no rooms to broadcast, so every
+  # Discourse Live is the core plugin (plugins/live in discourse/discourse).
+  # Kit is an addon: without Live there are no rooms to broadcast, so every
   # entry point checks this first.
-  def self.voice?
-    defined?(::Voice) && SiteSetting.respond_to?(:voice_enabled)
+  def self.live?
+    defined?(::Live) && SiteSetting.respond_to?(:live_enabled)
   end
 
-  def self.voice_enabled?
-    voice? && SiteSetting.voice_enabled
+  def self.live_enabled?
+    live? && SiteSetting.live_enabled
   end
 
   def self.livekit_configured?
@@ -24,28 +24,28 @@ module ::SysaruKit
   end
 
   # True when a broadcast could be started somewhere on this forum: plugin
-  # on, Voice on, LiveKit reachable, and rooms allowed onto LiveKit at all.
-  def self.voice_rooms_ready?
-    return false unless enabled? && voice_enabled?
+  # on, Live on, LiveKit reachable, and rooms allowed onto LiveKit at all.
+  def self.live_rooms_ready?
+    return false unless enabled? && live_enabled?
     return false unless livekit_configured?
-    return false if SiteSetting.voice_livekit_room_policy == "disabled"
+    return false if SiteSetting.live_livekit_room_policy == "disabled"
 
     true
   end
 
-  # The connection is Voice's, not ours. The egress has to join the very
-  # rooms Voice created on the very cluster it created them on, so a second
+  # The connection is Live's, not ours. The egress has to join the very
+  # rooms Live created on the very cluster it created them on, so a second
   # set of credentials could only ever be wrong. Read straight through.
   def self.livekit_url
-    voice? ? SiteSetting.voice_livekit_url : ""
+    live? ? SiteSetting.live_livekit_url : ""
   end
 
   def self.livekit_api_key
-    voice? ? SiteSetting.voice_livekit_api_key : ""
+    live? ? SiteSetting.live_livekit_api_key : ""
   end
 
   def self.livekit_api_secret
-    voice? ? SiteSetting.voice_livekit_api_secret : ""
+    live? ? SiteSetting.live_livekit_api_secret : ""
   end
 
   # Derived from the signaling URL unless an explicit egress URL is set.
@@ -55,10 +55,10 @@ module ::SysaruKit
     livekit_url.sub(/\Awss:/, "https:").sub(/\Aws:/, "http:")
   end
 
-  # Voice names its LiveKit rooms "#{prefix}-r#{room.id}"; the broadcast must
-  # join exactly that room, so always ask Voice rather than guessing.
+  # Live names its LiveKit rooms "#{prefix}-r#{room.id}"; the broadcast must
+  # join exactly that room, so always ask Live rather than guessing.
   def self.livekit_room_name(room)
-    ::Voice::Livekit.room_name(room)
+    ::Live::Livekit.room_name(room)
   end
 
   # Form-encoded arrays of hashes arrive as Parameters keyed "0", "1", ...;

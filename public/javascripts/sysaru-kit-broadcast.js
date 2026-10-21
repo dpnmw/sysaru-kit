@@ -1,4 +1,4 @@
-/* Sysaru Kit: dynamic broadcast scene for Discourse Voice rooms.
+/* Sysaru Kit: dynamic broadcast scene for Discourse Live rooms.
    Loaded by the encoder's browser, or by a staff preview tab. Connects as a
    hidden subscriber-only participant and renders the stage that becomes the
    video. Audio is attached per subscribed track, so what is captured is
@@ -131,7 +131,7 @@
   }
 
   // ── directory: LiveKit identities are Discourse user ids; avatars, roles
-  //    and hands come from the per-room feed since Voice tokens carry no
+  //    and hands come from the per-room feed since Live tokens carry no
   //    metadata. Also covers presence-only people (mesh, mid-connect). ──
   function refreshDirectory() {
     if (!boot.participants_url) return;
@@ -334,7 +334,7 @@
       if (!d) {
         return p;
       }
-      // Voice mutes by flipping `enabled` on the local MediaStreamTrack, not
+      // Live mutes by flipping `enabled` on the local MediaStreamTrack, not
       // by muting the LiveKit publication, so the track keeps flowing (as
       // silence) and no TrackMuted event ever reaches this page. The server
       // records the mute either way, so the presence feed is the authority.
@@ -778,7 +778,7 @@
     });
 
     room.on(LK.RoomEvent.Disconnected, function () {
-      // The room ended (Voice deletes empty rooms) or the egress is being
+      // The room ended (Live deletes empty rooms) or the egress is being
       // torn down. Clear the stage rather than showing ghosts.
       Object.keys(audioElements).forEach(detachAudio);
       participants = {};

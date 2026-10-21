@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # Kit's own thin LiveKit layer. Voice ships Voice::Livekit::Twirp, but it
-  # reads the voice_* settings directly, so honouring the kit override
-  # settings means signing and posting here. Same shape as Voice's: JSON
+  # Kit's own thin LiveKit layer. Live ships Live::Livekit::Twirp, but it
+  # reads the live_* settings directly, so honouring the kit override
+  # settings means signing and posting here. Same shape as Live's: JSON
   # Twirp over FinalDestination::HTTP (SSRF-vetted, re-resolved per connect),
   # short-lived admin JWT carrying the grants.
   module Livekit
@@ -48,10 +48,10 @@ module SysaruKit
     end
 
     # Token for the egress recorder participant that renders the broadcast
-    # page. Hidden and subscribe-only, with a NON-numeric identity: Voice
+    # page. Hidden and subscribe-only, with a NON-numeric identity: Live
     # parses identities as user ids (client `Number(identity)`, webhook
     # `identity.to_i`, HealthCheck), so a "sk-egress-*" identity is ignored
-    # by every Voice code path and never shows up as a ghost participant.
+    # by every Live code path and never shows up as a ghost participant.
     def self.egress_token(room)
       return nil unless SysaruKit.livekit_configured?
 

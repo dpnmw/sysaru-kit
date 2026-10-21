@@ -5,9 +5,9 @@ plugins:
     client: true
 
   # There is no connection setting here on purpose: the URL, key and secret
-  # are Discourse Voice's, and the egress must join the rooms Voice created.
-  # This one exists only because Voice has no equivalent. Blank derives it
-  # from Voice's own URL, which is almost always right.
+  # are Discourse Live's, and the egress must join the rooms Live created.
+  # This one exists only because Live has no equivalent. Blank derives it
+  # from Live's own URL, which is almost always right.
   sysaru_kit_egress_url:
     default: ""
 

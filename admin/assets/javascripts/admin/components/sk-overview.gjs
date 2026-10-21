@@ -24,7 +24,7 @@ export default class SkOverview extends Component {
     try {
       this.streams = await ajax(`${STREAMS}.json`);
     } catch {
-      this.streams = { rooms: [], voice: false, configured: false };
+      this.streams = { rooms: [], live: false, configured: false };
     } finally {
       this.loaded = true;
     }
@@ -49,16 +49,16 @@ export default class SkOverview extends Component {
       : "…";
   }
 
-  get voiceMissing() {
-    return this.loaded && !this.streams.voice;
+  get liveMissing() {
+    return this.loaded && !this.streams.live;
   }
 
-  get voiceDisabled() {
-    return this.loaded && this.streams.voice && !this.streams.voice_enabled;
+  get liveDisabled() {
+    return this.loaded && this.streams.live && !this.streams.live_enabled;
   }
 
   get notConfigured() {
-    return this.loaded && this.streams.voice && !this.streams.configured;
+    return this.loaded && this.streams.live && !this.streams.configured;
   }
 
   get policyDisabled() {
@@ -72,8 +72,8 @@ export default class SkOverview extends Component {
   get ready() {
     return (
       this.loaded &&
-      this.streams.voice &&
-      this.streams.voice_enabled &&
+      this.streams.live &&
+      this.streams.live_enabled &&
       this.streams.configured
     );
   }
@@ -126,27 +126,27 @@ export default class SkOverview extends Component {
           /></svg>
       </:icon>
       <:content>
-        {{#if this.voiceMissing}}
+        {{#if this.liveMissing}}
           <div class="sk-pcard sk-pcard--support">
             <div class="sk-pcard__body">
               <h3 class="sk-pcard__heading">{{i18n
-                  "sysaru_kit.admin.overview.voice_missing_title"
+                  "sysaru_kit.admin.overview.live_missing_title"
                 }}</h3>
               <p class="sk-pcard__desc">{{i18n
-                  "sysaru_kit.admin.overview.voice_missing_description"
+                  "sysaru_kit.admin.overview.live_missing_description"
                 }}</p>
             </div>
           </div>
         {{/if}}
 
-        {{#if this.voiceDisabled}}
+        {{#if this.liveDisabled}}
           <div class="sk-pcard sk-pcard--support">
             <div class="sk-pcard__body">
               <h3 class="sk-pcard__heading">{{i18n
-                  "sysaru_kit.admin.overview.voice_off_title"
+                  "sysaru_kit.admin.overview.live_off_title"
                 }}</h3>
               <p class="sk-pcard__desc">{{trustHTML
-                  (i18n "sysaru_kit.admin.overview.voice_off_description")
+                  (i18n "sysaru_kit.admin.overview.live_off_description")
                 }}</p>
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 module SysaruKit
   # Twirp-JSON client for the LiveKit Egress service, the RoomComposite +
-  # RTMP subset Voice's own EgressClient does not cover (Voice records to
+  # RTMP subset Live's own EgressClient does not cover (Live records to
   # files; Kit renders a custom page and streams it). Every call returns a
   # structured { ok:, data: | error: } hash and never raises.
   class EgressClient

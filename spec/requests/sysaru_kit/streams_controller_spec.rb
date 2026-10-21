@@ -4,7 +4,7 @@ require_relative "../../plugin_helper"
 
 RSpec.describe SysaruKit::StreamsController do
   fab!(:admin)
-  fab!(:room) { Fabricate(:voice_room, livekit_enabled: true) }
+  fab!(:room) { Fabricate(:live_room, livekit_enabled: true) }
 
   before do
     enable_sysaru_kit!

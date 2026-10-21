@@ -3,7 +3,7 @@
 require_relative "../../plugin_helper"
 
 RSpec.describe SysaruKit::BroadcastController do
-  fab!(:room) { Fabricate(:voice_room, slug: "morning-show") }
+  fab!(:room) { Fabricate(:live_room, slug: "morning-show") }
   fab!(:admin)
   fab!(:user)
 
@@ -44,16 +44,16 @@ RSpec.describe SysaruKit::BroadcastController do
     expect(response.status).to eq(200)
     boot = JSON.parse(Nokogiri::HTML5(response.body).at_css("#sk-boot").text)
     expect(boot["preview"]).to be(true)
-    payload = JWT.decode(boot["livekit_token"], SiteSetting.voice_livekit_api_secret, true, algorithm: "HS256").first
+    payload = JWT.decode(boot["livekit_token"], SiteSetting.live_livekit_api_secret, true, algorithm: "HS256").first
     expect(payload["video"]["hidden"]).to be(true)
     expect(payload["video"]["canPublish"]).to be(false)
-    expect(payload["video"]["room"]).to eq(Voice::Livekit.room_name(room))
+    expect(payload["video"]["room"]).to eq(Live::Livekit.room_name(room))
     expect(payload["sub"]).to start_with("sk-egress-")
   end
 
   it "serves the participants feed with the key" do
     Fabricate(:sk_broadcast, room_id: room.id, access_key: "right")
-    Voice::ParticipantTracker.add(room.id, user.id)
+    Live::ParticipantTracker.add(room.id, user.id)
     get "/sysaru-kit/broadcast/morning-show/participants?k=right"
     expect(response.status).to eq(200)
     json = response.parsed_body

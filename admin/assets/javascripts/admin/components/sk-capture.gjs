@@ -203,7 +203,7 @@ export default class SkCapture extends Component {
         {{#unless this.configured}}
           <div class="sk-notice">
             LiveKit is not configured, so the broadcast page has nothing to
-            connect to. Set Discourse Voice's LiveKit settings first.
+            connect to. Set Discourse Live's LiveKit settings first.
           </div>
         {{/unless}}
 

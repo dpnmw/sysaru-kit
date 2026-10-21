@@ -7,8 +7,8 @@ module SysaruKit
     TIMEOUT_SECONDS = 4
 
     def self.probe
-      unless SysaruKit.voice?
-        return { ok: false, error: I18n.t("sysaru_kit.stream.voice_required") }
+      unless SysaruKit.live?
+        return { ok: false, error: I18n.t("sysaru_kit.stream.live_required") }
       end
       unless SysaruKit.livekit_configured?
         return { ok: false, error: I18n.t("sysaru_kit.stream.not_configured") }

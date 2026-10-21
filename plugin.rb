@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # name: sysaru-kit
-# about: A LiveKit Broadcast Addon For Discourse Voice By Sysaru.app
+# about: A LiveKit Broadcast Addon For Discourse Live By Sysaru.app
 # version: 1.0.0
 # authors: DPN Media Works
 # url: https://github.com/dpnmw/sysaru-kit
@@ -56,11 +56,11 @@ after_initialize do
   # The required files above did not load, so nothing below can run.
   next unless sysaru_kit_loaded
 
-  # Kit is an addon for Discourse Voice (plugins/voice in core). Plugins
-  # load alphabetically, so Voice's constants exist by the time this runs;
+  # Kit is an addon for Discourse Live (plugins/live in core). Plugins
+  # load alphabetically, so Live's constants exist by the time this runs;
   # without them there is nothing to broadcast and every route stays dark.
-  unless SysaruKit.voice?
-    Rails.logger.warn("[sysaru-kit] Discourse Voice plugin not found; sysaru-kit is inactive")
+  unless SysaruKit.live?
+    Rails.logger.warn("[sysaru-kit] Discourse Live plugin not found; sysaru-kit is inactive")
     next
   end
 
@@ -92,9 +92,9 @@ after_initialize do
 
   Discourse::Application.routes.append { mount ::SysaruKit::Engine, at: "/sysaru-kit" }
 
-  # Voice verifies and dispatches the webhook; Kit sees egress_ended
+  # Live verifies and dispatches the webhook; Kit sees egress_ended
   # afterwards.
-  ::Voice::LivekitWebhooksController.prepend(SysaruKit::WebhookExtension)
+  ::Live::LivekitWebhooksController.prepend(SysaruKit::WebhookExtension)
 
   # Belt and braces alongside the UploadReference pin: a design image is
   # "in use" while its URL is stored in sk_configs.
@@ -115,7 +115,7 @@ after_initialize do
   # private one. The directory serializes with an anonymous guardian, so
   # this must not depend on scope. Rescued so a not-yet-migrated site just
   # serializes false.
-  ::Voice::RoomSerializer.class_eval do
+  ::Live::RoomSerializer.class_eval do
     attributes :streaming
 
     def streaming
@@ -128,8 +128,8 @@ after_initialize do
     SysaruKit::Broadcast.where(started_by_id: user.id).update_all(started_by_id: nil)
   end
 
-  # A room deleted on the Voice side takes its broadcast state with it.
-  ::Voice::Room.class_eval do
+  # A room deleted on the Live side takes its broadcast state with it.
+  ::Live::Room.class_eval do
     after_destroy do
       SysaruKit::Broadcast.live.where(room_id: id).find_each do |b|
         SysaruKit::EgressClient.stop_stream(b.egress_id)

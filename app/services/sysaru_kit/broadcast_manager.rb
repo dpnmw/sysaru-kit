@@ -44,7 +44,7 @@ module SysaruKit
       # Starts an egress for `room` and records it. Raises Error with an
       # HTTP status the controllers map straight through.
       def start!(room, urls:, layout:, actor:, encode: nil)
-        raise Error.new(I18n.t("sysaru_kit.stream.voice_required"), status: :not_found) unless SysaruKit.voice_enabled?
+        raise Error.new(I18n.t("sysaru_kit.stream.live_required"), status: :not_found) unless SysaruKit.live_enabled?
         raise Error.new(I18n.t("sysaru_kit.stream.not_configured"), status: :service_unavailable) unless SysaruKit.livekit_configured?
         raise Error.new(I18n.t("sysaru_kit.stream.already_live"), status: :conflict) if streaming?(room.id)
         raise Error.new(I18n.t("sysaru_kit.stream.busy"), status: :conflict) if at_capacity?
@@ -106,8 +106,8 @@ module SysaruKit
         broadcast
       end
 
-      # Called from the Voice webhook (prepended) with the raw EgressInfo.
-      # Egresses Kit does not own are ignored, which is also how Voice's
+      # Called from the Live webhook (prepended) with the raw EgressInfo.
+      # Egresses Kit does not own are ignored, which is also how Live's
       # RecordingManager ignores ours.
       def handle_egress_ended(egress_info)
         egress_id = egress_info["egress_id"] || egress_info["egressId"]

@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # Read-only views of a Voice room's live state, composed from Voice's own
+  # Read-only views of a Live room's live state, composed from Live's own
   # service objects (never re-implementing its rules) so upstream churn is
   # absorbed here by a server deploy instead of a page release.
   class Roster
     class << self
       def participant_ids(room)
-        ::Voice::ParticipantTracker.user_ids(room.id)
+        ::Live::ParticipantTracker.user_ids(room.id)
       rescue StandardError
         []
       end
@@ -17,7 +17,7 @@ module SysaruKit
       end
 
       def recording?(room)
-        ::Voice::ParticipantTracker.recording(room.id).present?
+        ::Live::ParticipantTracker.recording(room.id).present?
       rescue StandardError
         false
       end
@@ -29,14 +29,14 @@ module SysaruKit
         user_ids = participant_ids(room)
         all_metadata =
           begin
-            ::Voice::ParticipantTracker.get_all_metadata(room.id)
+            ::Live::ParticipantTracker.get_all_metadata(room.id)
           rescue StandardError
             {}
           end
         mod_ids = safe { room.moderator_ids } || []
         speaker_ids =
           safe do
-            room.room_memberships.where(role: ::Voice::RoomMembership::ROLE_SPEAKER).pluck(:user_id)
+            room.room_memberships.where(role: ::Live::RoomMembership::ROLE_SPEAKER).pluck(:user_id)
           end || []
 
         User
@@ -64,11 +64,11 @@ module SysaruKit
       end
 
       # Recent messages of the room's CURRENT chat session (a Chat::Thread
-      # Voice opens per live session). Empty when chat is off or idle.
+      # Live opens per live session). Empty when chat is off or idle.
       def chat_messages(room, limit: 8)
-        return [] unless defined?(::Chat::Message) && ::Voice::ChatSession.chat_available?
+        return [] unless defined?(::Chat::Message) && ::Live::ChatSession.chat_available?
 
-        state = ::Voice::ChatSession.state(room)
+        state = ::Live::ChatSession.state(room)
         return [] if state.nil? || state[:thread_id].blank?
 
         prefix = opener_prefix(room)
@@ -84,16 +84,16 @@ module SysaruKit
         []
       end
 
-      # Voice wraps the message that opens a session's thread as
+      # Live wraps the message that opens a session's thread as
       # "In #slug::room - <message>" so the thread still reads standalone
       # over in the chat channel. On the broadcast the room is the subject of
       # the whole page, so that wrapper is noise. Rebuilt from the same
-      # locale string Voice uses, which keeps it correct in every locale.
+      # locale string Live uses, which keeps it correct in every locale.
       def opener_prefix(room)
         hashtag = "##{room.slug}::#{room_hashtag_type}"
         sentinel = "\u0000"
         ::I18n
-          .t("voice.chat.default_thread_opener", room: hashtag, message: sentinel)
+          .t("live.chat.default_thread_opener", room: hashtag, message: sentinel)
           .split(sentinel, 2)
           .first
           .to_s
@@ -102,7 +102,7 @@ module SysaruKit
       end
 
       def room_hashtag_type
-        ::Voice::RoomHashtagDataSource.type
+        ::Live::RoomHashtagDataSource.type
       rescue StandardError
         "room"
       end

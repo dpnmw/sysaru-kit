@@ -3,7 +3,7 @@
 module SysaruKit
   # Everything the Analytics tab shows, for one date range.
   #
-  # Aggregate numbers only. Persistent Voice room names appear because they
+  # Aggregate numbers only. Persistent Live room names appear because they
   # are public labels; call rooms (ephemeral) are never named, since their
   # names can carry the people in the call. Nothing here names a member:
   # started_by_id is only ever counted, and stored RTMP URLs are read for
@@ -201,7 +201,7 @@ module SysaruKit
       by_room = overlapping.group_by { |b| b[:room_id] }
       return [] if by_room.empty?
 
-      known = ::Voice::Room.where(id: by_room.keys).pluck(:id, :name, :ephemeral).to_h { |id, name, eph| [id, [name, eph]] }
+      known = ::Live::Room.where(id: by_room.keys).pluck(:id, :name, :ephemeral).to_h { |id, name, eph| [id, [name, eph]] }
 
       by_room
         .map do |room_id, rows|
@@ -231,7 +231,7 @@ module SysaruKit
 
       upcoming_scope = Schedule.where("starts_at > ?", @now)
       upcoming_rows = upcoming_scope.order(:starts_at).limit(UPCOMING).pluck(:room_id, :starts_at)
-      names = ::Voice::Room.where(id: upcoming_rows.map(&:first)).pluck(:id, :name, :ephemeral).to_h { |id, name, eph| [id, eph ? "Call room" : name] }
+      names = ::Live::Room.where(id: upcoming_rows.map(&:first)).pluck(:id, :name, :ephemeral).to_h { |id, name, eph| [id, eph ? "Call room" : name] }
 
       {
         planned: past.size,

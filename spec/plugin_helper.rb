@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-# Shared setup: Voice on, LiveKit configured, Kit on. Every spec that
+# Shared setup: Live on, LiveKit configured, Kit on. Every spec that
 # touches a room or the egress needs exactly this.
 module SysaruKitSpecHelper
   def enable_sysaru_kit!
-    SiteSetting.voice_enabled = true
-    SiteSetting.voice_livekit_url = "wss://livekit.example.com"
-    SiteSetting.voice_livekit_api_key = "APIkey"
-    SiteSetting.voice_livekit_api_secret = "secret-secret-secret-secret-secret"
-    SiteSetting.voice_livekit_room_policy = "all_rooms"
+    SiteSetting.live_enabled = true
+    SiteSetting.live_livekit_url = "wss://livekit.example.com"
+    SiteSetting.live_livekit_api_key = "APIkey"
+    SiteSetting.live_livekit_api_secret = "secret-secret-secret-secret-secret"
+    SiteSetting.live_livekit_room_policy = "all_rooms"
     SiteSetting.sysaru_kit_enabled = true
   end
 

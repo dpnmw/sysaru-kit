@@ -4,7 +4,7 @@ require_relative "../../plugin_helper"
 
 RSpec.describe SysaruKit::BroadcastManager do
   fab!(:admin)
-  fab!(:room) { Fabricate(:voice_room, livekit_enabled: true) }
+  fab!(:room) { Fabricate(:live_room, livekit_enabled: true) }
 
   before { enable_sysaru_kit! }
 
@@ -35,7 +35,7 @@ RSpec.describe SysaruKit::BroadcastManager do
           "https://livekit.example.com/twirp/livekit.Egress/StartRoomCompositeEgress",
         ).with { |req|
           json = JSON.parse(req.body)
-          json["roomName"] == Voice::Livekit.room_name(room) &&
+          json["roomName"] == Live::Livekit.room_name(room) &&
             json["customBaseUrl"].start_with?("#{Discourse.base_url}/sysaru-kit/broadcast/#{room.slug}?k=") &&
             json["streamOutputs"].first["urls"] == ["rtmp://a/b"] &&
             json["advanced"]["width"] == 1080 && json["advanced"]["height"] == 1920
@@ -66,11 +66,11 @@ RSpec.describe SysaruKit::BroadcastManager do
       }.to raise_error(described_class::Error) { |e| expect(e.status).to eq(:unprocessable_entity) }
     end
 
-    it "raises the Voice room policy from disabled to per_room" do
-      SiteSetting.voice_livekit_room_policy = "disabled"
+    it "raises the Live room policy from disabled to per_room" do
+      SiteSetting.live_livekit_room_policy = "disabled"
       stub_egress("StartRoomCompositeEgress")
       described_class.start!(room, urls: ["rtmp://a/b"], layout: "speaker", actor: admin)
-      expect(SiteSetting.voice_livekit_room_policy).to eq("per_room")
+      expect(SiteSetting.live_livekit_room_policy).to eq("per_room")
       expect(room.reload.livekit_enabled).to be(true)
     end
 
@@ -145,7 +145,7 @@ RSpec.describe SysaruKit::BroadcastManager do
   describe "stream state publish" do
     it "announces start and stop on the room channel" do
       messages =
-        MessageBus.track_publish(Voice.room_channel(room.id)) do
+        MessageBus.track_publish(Live.room_channel(room.id)) do
           b = Fabricate(:sk_broadcast, room_id: room.id)
           b.update!(stopped_at: Time.zone.now, end_reason: "stopped")
         end

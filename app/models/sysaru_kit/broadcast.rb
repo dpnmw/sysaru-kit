@@ -42,7 +42,7 @@ module SysaruKit
     end
 
     def room
-      ::Voice::Room.find_by(id: room_id)
+      ::Live::Room.find_by(id: room_id)
     end
 
     def as_status_json
@@ -61,12 +61,12 @@ module SysaruKit
 
     def publish_stream_state
       return unless saved_change_to_egress_id? || saved_change_to_stopped_at?
-      return unless defined?(::Voice::RoomBroadcaster)
+      return unless defined?(::Live::RoomBroadcaster)
 
-      voice_room = room
-      return if voice_room.nil?
+      live_room = room
+      return if live_room.nil?
 
-      ::Voice::RoomBroadcaster.new(voice_room).publish_room(
+      ::Live::RoomBroadcaster.new(live_room).publish_room(
         {
           type: "stream",
           live: SysaruKit::Broadcast.live.exists?(room_id: room_id),
@@ -74,7 +74,7 @@ module SysaruKit
           started_at: started_at,
         },
       )
-      ::Voice::DirectoryBroadcaster.broadcast(action: :updated, room: voice_room)
+      ::Live::DirectoryBroadcaster.broadcast(action: :updated, room: live_room)
     rescue => e
       Rails.logger.warn("[sysaru-kit] stream state broadcast failed: #{e.message}")
     end

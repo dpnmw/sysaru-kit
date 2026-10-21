@@ -3,7 +3,7 @@
 module SysaruKit
   # A broadcast can only capture a LiveKit room; a mesh (P2P) call never
   # reaches the egress. Shared by the admin streams controller and the user
-  # go-live endpoint so both flip the same knobs: a "disabled" Voice room
+  # go-live endpoint so both flip the same knobs: a "disabled" Live room
   # policy is raised to per_room, and the target room is marked
   # livekit_enabled unless the policy already covers all rooms.
   #
@@ -12,11 +12,11 @@ module SysaruKit
   # uses to warn about that.
   module LivekitEligibility
     def self.ensure!(room, actor)
-      if SiteSetting.voice_livekit_room_policy == "disabled"
-        SiteSetting.set_and_log(:voice_livekit_room_policy, "per_room", actor)
+      if SiteSetting.live_livekit_room_policy == "disabled"
+        SiteSetting.set_and_log(:live_livekit_room_policy, "per_room", actor)
       end
       if room.respond_to?(:livekit_enabled) && !room.livekit_enabled &&
-           SiteSetting.voice_livekit_room_policy != "all_rooms"
+           SiteSetting.live_livekit_room_policy != "all_rooms"
         room.update(livekit_enabled: true)
       end
     rescue StandardError => e
@@ -24,7 +24,7 @@ module SysaruKit
     end
 
     def self.pinned_transport(room)
-      ::Voice::ParticipantTracker.pinned_transport(room.id)
+      ::Live::ParticipantTracker.pinned_transport(room.id)
     rescue StandardError
       nil
     end
@@ -38,7 +38,7 @@ module SysaruKit
       pin = pinned_transport(room)
       return pin == "livekit" if pin.present?
 
-      ::Voice::Livekit.available_for?(room)
+      ::Live::Livekit.available_for?(room)
     end
   end
 end

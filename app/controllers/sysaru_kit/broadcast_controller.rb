@@ -86,11 +86,11 @@ module SysaruKit
     private
 
     def ensure_available!
-      raise Discourse::NotFound unless SysaruKit.enabled? && SysaruKit.voice_enabled?
+      raise Discourse::NotFound unless SysaruKit.enabled? && SysaruKit.live_enabled?
     end
 
     def load_room
-      @room = ::Voice::Room.find_by(slug: params[:slug])
+      @room = ::Live::Room.find_by(slug: params[:slug])
       raise Discourse::NotFound unless @room
     end
 

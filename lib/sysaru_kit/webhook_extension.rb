@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module SysaruKit
-  # Voice already receives and verifies the webhooks at
-  # /voice/livekit/webhook and dispatches egress_ended to its
+  # Live already receives and verifies the webhooks at
+  # /live/livekit/webhook and dispatches egress_ended to its
   # RecordingManager, which ignores egress ids it does not own. Prepending
-  # here lets Kit see the same verified event after Voice has handled it, so
+  # here lets Kit see the same verified event after Live has handled it, so
   # Kit never re-implements signature verification.
   module WebhookExtension
     private

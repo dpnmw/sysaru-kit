@@ -346,7 +346,7 @@
       livekit_token: @livekit_token,
       participants_url: "#{broadcast_base}/participants#{key_qs}",
       chat_url: "#{broadcast_base}/chat#{key_qs}",
-      sdk_url: (@assets_version ? "#{Discourse.base_url}/plugins/voice/javascripts/#{@assets_version}/livekit/livekit-client.js" : nil),
+      sdk_url: (@assets_version ? "#{Discourse.base_url}/plugins/live/javascripts/#{@assets_version}/livekit/livekit-client.js" : nil),
     }
   %>
   <script type="application/json" id="sk-boot"><%= boot.to_json.gsub("</", "<\\/").html_safe %></script>

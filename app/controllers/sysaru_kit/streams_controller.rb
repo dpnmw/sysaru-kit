@@ -7,20 +7,20 @@ module SysaruKit
   class StreamsController < ::Admin::AdminController
     requires_plugin SysaruKit::PLUGIN_NAME
 
-    before_action :ensure_voice!
+    before_action :ensure_live!
     before_action :load_room, except: %i[index probe]
 
     def index
-      rooms = ::Voice::Room.persistent.order(:name)
+      rooms = ::Live::Room.persistent.order(:name)
       live_by_room = Broadcast.live.index_by(&:room_id)
       schedules = Schedule.where(room_id: rooms.map(&:id)).index_by(&:room_id)
       recent = Broadcast.recent.where(room_id: rooms.map(&:id)).limit(200).group_by(&:room_id)
 
       render json: {
-               voice: true,
-               voice_enabled: SysaruKit.voice_enabled?,
+               live: true,
+               live_enabled: SysaruKit.live_enabled?,
                configured: SysaruKit.livekit_configured?,
-               room_policy: SiteSetting.voice_livekit_room_policy,
+               room_policy: SiteSetting.live_livekit_room_policy,
                max_concurrent: SiteSetting.sysaru_kit_max_concurrent_streams,
                live_count: live_by_room.size,
                rooms:
@@ -157,12 +157,12 @@ module SysaruKit
 
     private
 
-    def ensure_voice!
-      raise Discourse::NotFound unless SysaruKit.voice?
+    def ensure_live!
+      raise Discourse::NotFound unless SysaruKit.live?
     end
 
     def load_room
-      @room = ::Voice::Room.find(params[:room_id])
+      @room = ::Live::Room.find(params[:room_id])
     end
 
     # destinations param: [{ platform, enabled, stream_key?, url? }]

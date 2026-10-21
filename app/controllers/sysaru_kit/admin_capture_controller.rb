@@ -11,7 +11,7 @@ module SysaruKit
     requires_plugin SysaruKit::PLUGIN_NAME
 
     def index
-      rooms = ::Voice::Room.persistent.order(:name)
+      rooms = ::Live::Room.persistent.order(:name)
       live_ids = Broadcast.live.where(room_id: rooms.map(&:id)).pluck(:room_id).to_set
 
       render json: {
@@ -53,12 +53,12 @@ module SysaruKit
         name: room.name,
         slug: room.slug,
         live: live,
-        # A room Voice is running peer to peer is not on the server the
+        # A room Live is running peer to peer is not on the server the
         # capture browser joins, so the page renders a stage with nobody on
         # it. Nothing about the capture is wrong in that case and there is no
         # way to tell from the page, so the tab says so.
         livekit: livekit_available?(room),
-        transport: (::Voice::ParticipantTracker.pinned_transport(room.id) rescue nil),
+        transport: (::Live::ParticipantTracker.pinned_transport(room.id) rescue nil),
         # nil when it could not be asked, which the tab shows as unknown
         # rather than claiming nobody is connected.
         connected: SysaruKit::Capture.connected(room),
@@ -79,13 +79,13 @@ module SysaruKit
     end
 
     def livekit_available?(room)
-      ::Voice::Livekit.available_for?(room)
+      ::Live::Livekit.available_for?(room)
     rescue StandardError
       nil
     end
 
     def find_room
-      ::Voice::Room.find_by(id: params[:room_id]) || raise(Discourse::NotFound)
+      ::Live::Room.find_by(id: params[:room_id]) || raise(Discourse::NotFound)
     end
   end
 end

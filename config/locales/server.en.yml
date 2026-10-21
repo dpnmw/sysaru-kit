@@ -1,7 +1,7 @@
 en:
   site_settings:
-    sysaru_kit_enabled: "Enable Sysaru Kit: broadcasting for Discourse Voice rooms"
-    sysaru_kit_egress_url: "LiveKit egress API URL. Blank derives it from Discourse Voice's LiveKit URL (wss becomes https)"
+    sysaru_kit_enabled: "Enable Sysaru Kit: broadcasting for Discourse Live rooms"
+    sysaru_kit_egress_url: "LiveKit egress API URL. Blank derives it from Discourse Live's LiveKit URL (wss becomes https)"
     sysaru_kit_max_concurrent_streams: "Maximum simultaneous broadcasts. Each needs about 2 egress CPU cores, so leave at 1 on a 2 core box"
     sysaru_kit_max_destinations: "Maximum RTMP destinations one broadcast fans out to"
     sysaru_kit_lost_egress_grace_minutes: "Minutes a broadcast may be missing from LiveKit's egress list before it is cleared"
@@ -29,6 +29,6 @@ en:
       start_failed: "Could not start the stream. Check the LiveKit egress service and try again."
       bad_schedule: "Could not parse that date and time."
       busy: "Another broadcast is live right now. Try again when it ends."
-      livekit_required: "This room is not on LiveKit, so it cannot be broadcast. Enable LiveKit for the room or set the Voice room policy to all rooms."
-      voice_required: "Discourse Voice is not installed or is disabled."
-      not_configured: "LiveKit is not configured. Set the Discourse Voice LiveKit URL, key and secret."
+      livekit_required: "This room is not on LiveKit, so it cannot be broadcast. Enable LiveKit for the room or set the Live room policy to all rooms."
+      live_required: "Discourse Live is not installed or is disabled."
+      not_configured: "LiveKit is not configured. Set the Discourse Live LiveKit URL, key and secret."

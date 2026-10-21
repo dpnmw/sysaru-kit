@@ -3,7 +3,7 @@
 require_relative "../../plugin_helper"
 
 RSpec.describe SysaruKit::PageConfig do
-  fab!(:room) { Fabricate(:voice_room, name: "Morning Show") }
+  fab!(:room) { Fabricate(:live_room, name: "Morning Show") }
 
   before { enable_sysaru_kit! }
 
