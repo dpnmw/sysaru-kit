@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://sysaru.app"><img src=".github/assets/banner.svg" width="100%" alt="Sysaru Kit: A LiveKit Broadcast Addon For Discourse Voice"></a>
+<a href="https://sysaru.com"><img src=".github/assets/banner.svg" width="100%" alt="Sysaru Kit: A LiveKit Broadcast Addon For Discourse Voice"></a>
 
 <br>
 
@@ -273,7 +273,7 @@ Sysaru name or logo.
 <br>
 
 <div align="center">
-<a href="https://sysaru.app">© Sysaru.app 2026</a>
+<a href="https://sysaru.com">© Sysaru.com 2026</a>
 <br>
 <sub>Developed by <b>DPN Media Works</b></sub>
 </div>
