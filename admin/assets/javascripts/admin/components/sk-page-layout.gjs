@@ -5,7 +5,7 @@ import { i18n } from "discourse-i18n";
 
 // The two footer links. Kept out of the locale files so a translator never
 // carries a URL.
-const SYSARU_URL = "https://sysaru.app";
+const SYSARU_URL = "https://sysaru.com";
 const DPN_URL = "https://dpnmediaworks.com";
 
 const VERSION = "1.0.0";
