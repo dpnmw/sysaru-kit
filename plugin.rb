@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # name: sysaru-kit
-# about: A LiveKit Broadcast Addon For Discourse Live By Sysaru.app
+# about: A LiveKit Broadcast Addon For Discourse Live
 # version: 1.0.0
 # authors: DPN Media Works
 # url: https://github.com/dpnmw/sysaru-kit
