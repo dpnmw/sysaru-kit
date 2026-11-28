@@ -15,7 +15,7 @@ import SkRow from "./sk-row";
 const PLUGIN_ID = "sysaru-kit";
 const STATUS = "/admin/plugins/sysaru-kit/support/status";
 const REPO = "https://github.com/dpnmw/sysaru-kit";
-const PAID_SUPPORT_URL = "https://sysaru.com/buy/sysaru-kit";
+const PAID_SUPPORT_URL = "https://dev.sysaru.com";
 const SUPPORT_TICKET_URL = "https://portal.dpnmediaworks.com/account/tickets";
 
 // Admin endpoints for the installed repo list and its latest remote commit.
