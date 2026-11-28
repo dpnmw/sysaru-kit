@@ -70,7 +70,7 @@ RSpec.describe SysaruKit::StreamsController do
           destinations: [{ platform: "youtube", enabled: true, stream_key: "k1" }],
         }
     stub =
-      stub_request(:post, "https://livekit.example.com/twirp/livekit.Egress/StartRoomCompositeEgress")
+      stub_request(:post, "https://livekit.example.com/twirp/livekit.Egress/StartEgress")
         .with { |req| a = JSON.parse(req.body)["advanced"]; a["width"] == 1920 && a["height"] == 1080 && a["videoBitrate"] == 6000 }
         .to_return(status: 200, body: { egressId: "EG_2" }.to_json)
     post "/admin/plugins/sysaru-kit/streams/#{room.id}/start.json", params: { layout: "speaker" }
@@ -80,8 +80,8 @@ RSpec.describe SysaruKit::StreamsController do
 
   it "goes live with the enabled destinations" do
     stub =
-      stub_request(:post, "https://livekit.example.com/twirp/livekit.Egress/StartRoomCompositeEgress")
-        .with { |req| JSON.parse(req.body)["streamOutputs"].first["urls"] == ["rtmp://a.rtmp.youtube.com/live2/k1"] }
+      stub_request(:post, "https://livekit.example.com/twirp/livekit.Egress/StartEgress")
+        .with { |req| JSON.parse(req.body)["outputs"].first["stream"]["urls"] == ["rtmp://a.rtmp.youtube.com/live2/k1"] }
         .to_return(status: 200, body: { egressId: "EG_1" }.to_json)
 
     post "/admin/plugins/sysaru-kit/streams/#{room.id}/start.json",

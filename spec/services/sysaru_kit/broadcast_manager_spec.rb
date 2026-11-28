@@ -10,7 +10,7 @@ RSpec.describe SysaruKit::BroadcastManager do
 
   describe ".start!" do
     it "creates a live broadcast with the egress id and a fresh key" do
-      stub = stub_egress("StartRoomCompositeEgress")
+      stub = stub_egress("StartEgress")
 
       broadcast =
         described_class.start!(
@@ -32,17 +32,28 @@ RSpec.describe SysaruKit::BroadcastManager do
       stub =
         stub_request(
           :post,
-          "https://livekit.example.com/twirp/livekit.Egress/StartRoomCompositeEgress",
+          "https://livekit.example.com/twirp/livekit.Egress/StartEgress",
         ).with { |req|
           json = JSON.parse(req.body)
           json["roomName"] == Live::Livekit.room_name(room) &&
-            json["customBaseUrl"].start_with?("#{Discourse.base_url}/sysaru-kit/broadcast/#{room.slug}?k=") &&
-            json["streamOutputs"].first["urls"] == ["rtmp://a/b"] &&
+            json["template"]["customBaseUrl"].start_with?("#{Discourse.base_url}/sysaru-kit/broadcast/#{room.slug}?k=") &&
+            json["outputs"].first["stream"]["urls"] == ["rtmp://a/b"] &&
             json["advanced"]["width"] == 1080 && json["advanced"]["height"] == 1920
         }.to_return(status: 200, body: { egressId: "EG_9" }.to_json)
 
       described_class.start!(room, urls: ["rtmp://a/b"], layout: "vertical", actor: admin)
       expect(stub).to have_been_requested
+    end
+
+    it "falls back to the old call when the server has no StartEgress" do
+      stub_egress("StartEgress", status: 404, body: { code: "bad_route" })
+      old = stub_egress("StartRoomCompositeEgress")
+
+      broadcast =
+        described_class.start!(room, urls: ["rtmp://a/b"], layout: "speaker", actor: admin)
+
+      expect(broadcast.egress_id).to eq("EG_123")
+      expect(old).to have_been_requested
     end
 
     it "refuses a second stream on the same room" do
@@ -68,14 +79,14 @@ RSpec.describe SysaruKit::BroadcastManager do
 
     it "raises the Live room policy from disabled to per_room" do
       SiteSetting.live_livekit_room_policy = "disabled"
-      stub_egress("StartRoomCompositeEgress")
+      stub_egress("StartEgress")
       described_class.start!(room, urls: ["rtmp://a/b"], layout: "speaker", actor: admin)
       expect(SiteSetting.live_livekit_room_policy).to eq("per_room")
       expect(room.reload.livekit_enabled).to be(true)
     end
 
     it "records a failed row when the egress does not start" do
-      stub_egress("StartRoomCompositeEgress", status: 500, body: { msg: "boom" })
+      stub_egress("StartEgress", status: 500, body: { msg: "boom" })
       expect {
         described_class.start!(room, urls: ["rtmp://a/b"], layout: "speaker", actor: admin)
       }.to raise_error(described_class::Error) { |e| expect(e.status).to eq(:service_unavailable) }

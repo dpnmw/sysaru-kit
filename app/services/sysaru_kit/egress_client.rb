@@ -21,16 +21,37 @@ module SysaruKit
         template_url = SysaruKit.broadcast_url(room)
         template_url += "?k=#{CGI.escape(access_key)}" if access_key.present?
 
+        room_name = SysaruKit.livekit_room_name(room)
+        output = { protocol: "RTMP", urls: Array(rtmp_urls) }
+        advanced = encoding_options(layout, encode)
+
+        # StartEgress needs LiveKit server 1.13.5 or later. An older server
+        # answers that it has no such method, and gets the deprecated call.
+        # Any other failure is returned, so one start never makes two streams.
         result =
           request(
-            "StartRoomCompositeEgress",
-            roomName: SysaruKit.livekit_room_name(room),
-            layout: layout,
-            customBaseUrl: template_url,
-            audioOnly: false,
-            streamOutputs: [{ protocol: "RTMP", urls: Array(rtmp_urls) }],
-            advanced: encoding_options(layout, encode),
+            "StartEgress",
+            roomName: room_name,
+            template: {
+              layout: layout,
+              customBaseUrl: template_url,
+              audioOnly: false,
+            },
+            outputs: [{ stream: output }],
+            advanced: advanced,
           )
+        if result[:unknown_method]
+          result =
+            request(
+              "StartRoomCompositeEgress",
+              roomName: room_name,
+              layout: layout,
+              customBaseUrl: template_url,
+              audioOnly: false,
+              streamOutputs: [output],
+              advanced: advanced,
+            )
+        end
         return result unless result[:ok]
 
         egress_id = result[:data]["egressId"] || result[:data]["egress_id"]
@@ -127,7 +148,11 @@ module SysaruKit
           Rails.logger.warn(
             "[sysaru-kit] egress #{method} failed: HTTP #{response.status} #{response.body.to_s.truncate(300)}",
           )
-          { ok: false, error: I18n.t("sysaru_kit.errors.http_status", status: response.status) }
+          {
+            ok: false,
+            error: I18n.t("sysaru_kit.errors.http_status", status: response.status),
+            unknown_method: response.status == 404 && response.body.to_s.include?("bad_route"),
+          }
         end
       rescue FinalDestination::SSRFDetector::DisallowedIpError
         {
