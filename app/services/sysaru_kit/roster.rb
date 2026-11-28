@@ -38,6 +38,10 @@ module SysaruKit
           safe do
             room.room_memberships.where(role: ::Live::RoomMembership::ROLE_SPEAKER).pluck(:user_id)
           end || []
+        # Core also grants "speaker" for one session only (an accepted
+        # invitation), which writes no membership row.
+        speaker_ids |=
+          safe { user_ids.select { |id| ::Live::StageRoles.session_speaker?(room, id) } } || []
 
         User
           .where(id: user_ids)
