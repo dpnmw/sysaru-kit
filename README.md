@@ -6,7 +6,7 @@
 
 <a href="https://github.com/dpnmw/sysaru-kit/releases"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-7f3f98?style=for-the-badge"></a>
 <img alt="Discourse plugin" src="https://img.shields.io/badge/Discourse-plugin-00a651?style=for-the-badge&logo=discourse&logoColor=white">
-<a href="LICENSE"><img alt="License: GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-2d2d2d?style=for-the-badge"></a>
+<a href="LICENSE"><img alt="License: Sysaru Plugin License" src="https://img.shields.io/badge/license-Sysaru_Plugin_License-2d2d2d?style=for-the-badge"></a>
 
 <br>
 <br>
@@ -262,9 +262,10 @@ support request.
 
 ## License
 
-Sysaru Kit is free software under the **GNU General Public License, version 2 or
-later**, the same terms as Discourse. See [LICENSE](LICENSE) and
-[COPYRIGHT.md](COPYRIGHT.md).
+Sysaru Kit is licensed under the **Sysaru Plugin License**. You may run and
+modify it on forums you own or operate, including commercial ones. You may not
+resell or redistribute it, offer it as a hosted service, or use it to build a
+competing product. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
 Sysaru is a trademark of DPN Media Works. The license grants no right to use the
 Sysaru name or logo.

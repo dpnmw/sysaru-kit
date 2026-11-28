@@ -1,23 +1,15 @@
 # Legal notice
 
-Copyright (c) 2026 DPN Media Works.
+Copyright (c) 2026 DPN Media Works. All rights reserved.
 
-Sysaru Kit is free software: you can redistribute it and/or modify it under the
-terms of the GNU General Public License as published by the Free Software
-Foundation, either version 2 of the License, or (at your option) any later
-version.
-
-Sysaru Kit is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
-A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along with
-Sysaru Kit as the file LICENSE. If not, see
-https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt.
+Sysaru Kit is licensed under the Sysaru Plugin License, in the file LICENSE. You
+may run and modify it on forums you own or operate, including commercial ones.
+You may not resell or redistribute it, offer it as a hosted service, or use it
+to build a competing product, without written permission from DPN Media Works.
 
 ## Trademark
 
-Sysaru is a trademark of DPN Media Works. The GNU General Public License
+Sysaru is a trademark of DPN Media Works. The Sysaru Plugin License
 grants no right to use the Sysaru name or logo. A modified or redistributed
 version of this software must not be presented as Sysaru, or as a product of
 DPN Media Works.
