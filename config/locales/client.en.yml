@@ -129,7 +129,7 @@ en:
         title: "Sysaru Kit"
         tagline: "LiveKit audio broadcasting for Discourse Live"
         footer:
-          powered_by: "Powered by <a href='%{url}' target='_blank' rel='noopener noreferrer'>Sysaru</a>."
+          powered_by: "Powered by <a href='%{url}' target='_blank' rel='noopener noreferrer'>Sysaru</a>. A LiveKit plugin for Discourse."
           copyright: "© %{year} <a href='%{url}' target='_blank' rel='noopener noreferrer'>DPN MEDIA WORKS</a>. All rights reserved."
         preview:
           on_air: "ON AIR (%{layout})"
