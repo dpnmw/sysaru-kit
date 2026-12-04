@@ -193,25 +193,15 @@ resenha. Resenha became Discourse Voice, and sysaru-mic became Sysaru Kit.
 ## Support
 
 The **Support** tab under **Admin → Plugins → Sysaru Kit** shows the installed
-version and current commit, whether an update is waiting, and builds a
-diagnostic report to attach to a ticket. Secrets in the report are masked.
+version and current commit, whether an update is waiting, and lets you copy or
+download a diagnostic report. Secrets in the report are masked.
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<br>
-<b>Paid Support</b>
-<p>A one-time charge for work on your forum: self-hosted LiveKit setup, custom changes and upgrade help.</p>
-<p><a href="https://portal.dpnmediaworks.com/products/plugin/sysaru-plugin-support"><img alt="Purchase Paid Support" src="https://img.shields.io/badge/Purchase_Paid_Support-00a651?style=for-the-badge"></a></p>
-</td>
-<td width="50%" valign="top">
-<br>
-<b>Support tickets</b>
-<p>Questions and problems, with the diagnostic report attached, go through the DPN Media Works portal.</p>
-<p><a href="https://portal.dpnmediaworks.com/account/tickets"><img alt="Open a Support Ticket" src="https://img.shields.io/badge/Open_a_Support_Ticket-7f3f98?style=for-the-badge"></a></p>
-</td>
-</tr>
-</table>
+### Plugin Support
+
+Get support at the following links.
+
+<a href="https://community.sysaru.com"><img alt="Sysaru Community Forum" src="https://img.shields.io/badge/Sysaru_Community_Forum-00a651?style=for-the-badge"></a>
+<a href="https://sysaru.com/support"><img alt="Support Guides" src="https://img.shields.io/badge/Support_Guides-7f3f98?style=for-the-badge"></a>
 
 ## Troubleshooting
 
