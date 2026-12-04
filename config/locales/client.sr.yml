@@ -1,0 +1,12 @@
+sr:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Подршка за додатак
+            description: Потражите помоћ на следећим везама.
+          links:
+            purchase: Форум заједнице Sysaru
+            ticket: Водичи за подршку
+        support_description: Потражите помоћ на следећим везама.

@@ -1,0 +1,12 @@
+hu:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Bővítménytámogatás
+            description: Az alábbi linkeken kaphat segítséget.
+          links:
+            purchase: A Sysaru közösségi fóruma
+            ticket: Támogatási útmutatók
+        support_description: Az alábbi linkeken kaphat segítséget.

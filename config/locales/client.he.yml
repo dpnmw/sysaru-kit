@@ -1,0 +1,12 @@
+he:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: תמיכה בתוסף
+            description: אפשר לקבל תמיכה דרך הקישורים הבאים.
+          links:
+            purchase: פורום קהילת Sysaru
+            ticket: מדריכי תמיכה
+        support_description: אפשר לקבל תמיכה דרך הקישורים הבאים.

@@ -1,0 +1,12 @@
+pl_PL:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Pomoc dotycząca wtyczki
+            description: Skorzystaj z pomocy dostępnej pod poniższymi linkami.
+          links:
+            purchase: Forum społeczności Sysaru
+            ticket: Poradniki pomocy
+        support_description: Skorzystaj z pomocy dostępnej pod poniższymi linkami.

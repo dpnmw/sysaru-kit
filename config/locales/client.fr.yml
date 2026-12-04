@@ -1,0 +1,12 @@
+fr:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Assistance pour le plugin
+            description: Obtenez de l’aide en suivant les liens ci-dessous.
+          links:
+            purchase: Forum de la communauté Sysaru
+            ticket: Guides d’assistance
+        support_description: Obtenez de l’aide en suivant les liens ci-dessous.

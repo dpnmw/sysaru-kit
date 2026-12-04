@@ -1,0 +1,12 @@
+th:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: การสนับสนุนปลั๊กอิน
+            description: ขอความช่วยเหลือผ่านลิงก์ต่อไปนี้
+          links:
+            purchase: ฟอรัมชุมชน Sysaru
+            ticket: คู่มือการสนับสนุน
+        support_description: ขอความช่วยเหลือผ่านลิงก์ต่อไปนี้

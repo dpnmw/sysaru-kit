@@ -15,8 +15,8 @@ import SkRow from "./sk-row";
 const PLUGIN_ID = "sysaru-kit";
 const STATUS = "/admin/plugins/sysaru-kit/support/status";
 const REPO = "https://github.com/dpnmw/sysaru-kit";
-const PAID_SUPPORT_URL = "https://dev.sysaru.com";
-const SUPPORT_TICKET_URL = "https://portal.dpnmediaworks.com/account/tickets";
+const COMMUNITY_FORUM_URL = "https://community.sysaru.com";
+const SUPPORT_GUIDES_URL = "https://sysaru.com/support";
 
 // Admin endpoints for the installed repo list and its latest remote commit.
 // When they are not available they 404 and the card falls back to a plain
@@ -273,7 +273,7 @@ export default class SkSupport extends Component {
           </div>
         </div>
 
-        {{! ── Paid Support: the prominent card ── }}
+        {{! ── Plugin Support ── }}
         <div class="sk-pcard sk-pcard--support sk-pcard--paid">
           <div class="sk-pcard__body">
             <h3 class="sk-pcard__heading"><span
@@ -286,13 +286,13 @@ export default class SkSupport extends Component {
               }}</p>
             <div class="sk-support__actions">
               <a
-                href={{PAID_SUPPORT_URL}}
+                href={{COMMUNITY_FORUM_URL}}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-success btn-small"
               >{{i18n "sysaru_kit.admin.support.links.purchase"}}</a>
               <a
-                href={{SUPPORT_TICKET_URL}}
+                href={{SUPPORT_GUIDES_URL}}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-default btn-small"

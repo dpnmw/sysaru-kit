@@ -1,0 +1,12 @@
+nl:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Ondersteuning voor de plug-in
+            description: Krijg hulp via de volgende links.
+          links:
+            purchase: Sysaru-communityforum
+            ticket: Ondersteuningsgidsen
+        support_description: Krijg hulp via de volgende links.

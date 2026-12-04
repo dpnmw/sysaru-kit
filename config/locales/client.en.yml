@@ -91,8 +91,8 @@ en:
             title: "Plugin Details"
             description: "Safe Mode loads the forum with plugins and themes off, so it shows whether this plugin is the cause. This plugin's own errors are tagged <code>[sysaru-kit]</code> in the log."
           paid:
-            title: "Paid Support"
-            description: "A one time charge for work on your forum: self hosted LiveKit setup, custom changes and upgrade help."
+            title: "Plugin Support"
+            description: "Get support at the following links."
           repo:
             title: "Plugin Repository"
             description: "Releases and changes for this plugin."
@@ -113,8 +113,8 @@ en:
           links:
             safe_mode: "Check in Safe Mode First"
             error_logs: "View Error Logs"
-            purchase: "Purchase Paid Support"
-            ticket: "Open a Support Ticket"
+            purchase: "Sysaru Community Forum"
+            ticket: "Support Guides"
             repository: "View Plugin Repository"
             commits: "View Commit History"
             update_page: "Open Update Page"
@@ -402,4 +402,4 @@ en:
         capture_title: "Capture"
         capture_description: "Use your own switcher instead of paying for egress"
         support_title: "Support"
-        support_description: "Repository, Paid Support, and plugin details."
+        support_description: "Get support at the following links."

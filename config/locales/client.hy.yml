@@ -1,0 +1,12 @@
+hy:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Փլագինի աջակցություն
+            description: Աջակցություն ստացեք հետևյալ հղումներով։
+          links:
+            purchase: Sysaru-ի համայնքի ֆորում
+            ticket: Աջակցության ուղեցույցներ
+        support_description: Աջակցություն ստացեք հետևյալ հղումներով։

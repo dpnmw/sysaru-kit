@@ -1,0 +1,12 @@
+bg:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Поддръжка на разширението
+            description: Получете помощ чрез следните връзки.
+          links:
+            purchase: Форум на общността на Sysaru
+            ticket: Ръководства за поддръжка
+        support_description: Получете помощ чрез следните връзки.

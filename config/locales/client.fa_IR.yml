@@ -1,0 +1,12 @@
+fa_IR:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: پشتیبانی افزونه
+            description: از طریق پیوندهای زیر پشتیبانی دریافت کنید.
+          links:
+            purchase: انجمن کاربران Sysaru
+            ticket: راهنماهای پشتیبانی
+        support_description: از طریق پیوندهای زیر پشتیبانی دریافت کنید.

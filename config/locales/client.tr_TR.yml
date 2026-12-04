@@ -1,0 +1,12 @@
+tr_TR:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Eklenti Desteği
+            description: Aşağıdaki bağlantılardan destek alın.
+          links:
+            purchase: Sysaru Topluluk Forumu
+            ticket: Destek Rehberleri
+        support_description: Aşağıdaki bağlantılardan destek alın.

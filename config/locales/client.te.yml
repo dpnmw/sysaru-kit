@@ -1,0 +1,12 @@
+te:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: ప్లగిన్ మద్దతు
+            description: కింది లింకుల ద్వారా సహాయం పొందండి.
+          links:
+            purchase: Sysaru కమ్యూనిటీ ఫోరమ్
+            ticket: సహాయ మార్గదర్శకాలు
+        support_description: కింది లింకుల ద్వారా సహాయం పొందండి.

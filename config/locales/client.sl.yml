@@ -1,0 +1,12 @@
+sl:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Podpora za vtičnik
+            description: Pomoč najdete na naslednjih povezavah.
+          links:
+            purchase: Forum skupnosti Sysaru
+            ticket: Vodniki za podporo
+        support_description: Pomoč najdete na naslednjih povezavah.
