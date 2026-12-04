@@ -196,8 +196,6 @@ The **Support** tab under **Admin → Plugins → Sysaru Kit** shows the install
 version and current commit, whether an update is waiting, and lets you copy or
 download a diagnostic report. Secrets in the report are masked.
 
-### Plugin Support
-
 Get support at the following links.
 
 <a href="https://community.sysaru.com"><img alt="Sysaru Community Forum" src="https://img.shields.io/badge/Sysaru_Community_Forum-00a651?style=for-the-badge"></a>
