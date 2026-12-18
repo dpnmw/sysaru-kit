@@ -1,0 +1,12 @@
+lt:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Papildinio palaikymas
+            description: Pagalbos ieškokite naudodamiesi toliau pateiktomis nuorodomis.
+          links:
+            purchase: "„Sysaru“ bendruomenės forumas"
+            ticket: Pagalbos vadovai
+        support_description: Pagalbos ieškokite naudodamiesi toliau pateiktomis nuorodomis.

@@ -1,0 +1,12 @@
+ro:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Asistență pentru extensie
+            description: Obțineți ajutor accesând linkurile de mai jos.
+          links:
+            purchase: Forumul comunității Sysaru
+            ticket: Ghiduri de asistență
+        support_description: Obțineți ajutor accesând linkurile de mai jos.

@@ -1,0 +1,12 @@
+et:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Plugina tugi
+            description: Abi leiate järgmistelt linkidelt.
+          links:
+            purchase: Sysaru kogukonnafoorum
+            ticket: Abijuhendid
+        support_description: Abi leiate järgmistelt linkidelt.

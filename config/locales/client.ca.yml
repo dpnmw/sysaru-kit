@@ -1,0 +1,12 @@
+ca:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Suport del connector
+            description: Trobeu ajuda als enllaços següents.
+          links:
+            purchase: Fòrum de la comunitat de Sysaru
+            ticket: Guies de suport
+        support_description: Trobeu ajuda als enllaços següents.

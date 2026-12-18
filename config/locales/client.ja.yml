@@ -1,0 +1,12 @@
+ja:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: プラグインのサポート
+            description: 以下のリンクからサポートを受けられます。
+          links:
+            purchase: Sysaru コミュニティフォーラム
+            ticket: サポートガイド
+        support_description: 以下のリンクからサポートを受けられます。

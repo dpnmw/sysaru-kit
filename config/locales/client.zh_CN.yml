@@ -1,0 +1,12 @@
+zh_CN:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: 插件支持
+            description: 通过以下链接获取支持。
+          links:
+            purchase: Sysaru 社区论坛
+            ticket: 支持指南
+        support_description: 通过以下链接获取支持。

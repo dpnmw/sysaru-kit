@@ -1,0 +1,12 @@
+gl:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Asistencia para o complemento
+            description: Atopa axuda nas seguintes ligazóns.
+          links:
+            purchase: Foro da comunidade de Sysaru
+            ticket: Guías de asistencia
+        support_description: Atopa axuda nas seguintes ligazóns.

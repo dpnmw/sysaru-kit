@@ -1,0 +1,29 @@
+plugins:
+  sysaru_kit_enabled:
+    default: false
+    type: bool
+    client: true
+
+  # There is no connection setting here on purpose: the URL, key and secret
+  # are Discourse Live's, and the egress must join the rooms Live created.
+  # This one exists only because Live has no equivalent. Blank derives it
+  # from Live's own URL, which is almost always right.
+  sysaru_kit_egress_url:
+    default: ""
+
+  sysaru_kit_max_concurrent_streams:
+    default: 1
+    min: 1
+    max: 4
+  sysaru_kit_max_destinations:
+    default: 5
+    min: 1
+    max: 10
+
+  # How long the reconcile job waits before declaring a broadcast lost when
+  # its egress is no longer listed. Short enough to clear a stale ON AIR
+  # state within minutes, long enough to ride out a restart.
+  sysaru_kit_lost_egress_grace_minutes:
+    default: 3
+    min: 1
+    max: 30

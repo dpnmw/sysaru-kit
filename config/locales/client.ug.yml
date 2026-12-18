@@ -1,0 +1,12 @@
+ug:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: قىستۇرما قوللىشى
+            description: تۆۋەندىكى ئۇلانمىلار ئارقىلىق ياردەم ئېلىڭ.
+          links:
+            purchase: Sysaru جامائەت مۇنبىرى
+            ticket: قوللاش قوللانمىلىرى
+        support_description: تۆۋەندىكى ئۇلانمىلار ئارقىلىق ياردەم ئېلىڭ.

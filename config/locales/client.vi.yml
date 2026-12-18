@@ -1,0 +1,12 @@
+vi:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Hỗ trợ plugin
+            description: Nhận hỗ trợ qua các liên kết sau.
+          links:
+            purchase: Diễn đàn cộng đồng Sysaru
+            ticket: Hướng dẫn hỗ trợ
+        support_description: Nhận hỗ trợ qua các liên kết sau.

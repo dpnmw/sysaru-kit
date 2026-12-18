@@ -1,0 +1,12 @@
+sq:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Mbështetje për shtojcën
+            description: Merrni ndihmë përmes lidhjeve të mëposhtme.
+          links:
+            purchase: Forumi i komunitetit Sysaru
+            ticket: Udhëzues për mbështetje
+        support_description: Merrni ndihmë përmes lidhjeve të mëposhtme.

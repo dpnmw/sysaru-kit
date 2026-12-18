@@ -1,0 +1,12 @@
+id:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Dukungan Plugin
+            description: Dapatkan dukungan melalui tautan berikut.
+          links:
+            purchase: Forum Komunitas Sysaru
+            ticket: Panduan Dukungan
+        support_description: Dapatkan dukungan melalui tautan berikut.

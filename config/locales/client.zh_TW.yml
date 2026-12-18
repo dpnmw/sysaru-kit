@@ -1,0 +1,12 @@
+zh_TW:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: 外掛支援
+            description: 透過下列連結取得支援。
+          links:
+            purchase: Sysaru 社群論壇
+            ticket: 支援指南
+        support_description: 透過下列連結取得支援。

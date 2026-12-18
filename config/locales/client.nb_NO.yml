@@ -1,0 +1,12 @@
+nb_NO:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Støtte for programtillegget
+            description: Få hjelp via lenkene nedenfor.
+          links:
+            purchase: Sysarus fellesskapsforum
+            ticket: Støtteveiledninger
+        support_description: Få hjelp via lenkene nedenfor.

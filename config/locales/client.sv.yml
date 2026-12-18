@@ -1,0 +1,12 @@
+sv:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Support för insticksprogrammet
+            description: Få hjälp via länkarna nedan.
+          links:
+            purchase: Sysarus communityforum
+            ticket: Supportguider
+        support_description: Få hjälp via länkarna nedan.

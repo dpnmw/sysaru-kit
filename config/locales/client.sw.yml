@@ -1,0 +1,12 @@
+sw:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Usaidizi wa programu jalizi
+            description: Pata usaidizi kupitia viungo vifuatavyo.
+          links:
+            purchase: Jukwaa la jumuiya ya Sysaru
+            ticket: Miongozo ya usaidizi
+        support_description: Pata usaidizi kupitia viungo vifuatavyo.

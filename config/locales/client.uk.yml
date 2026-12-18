@@ -1,0 +1,12 @@
+uk:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Підтримка плагіна
+            description: Отримайте допомогу за наведеними нижче посиланнями.
+          links:
+            purchase: Форум спільноти Sysaru
+            ticket: Посібники з підтримки
+        support_description: Отримайте допомогу за наведеними нижче посиланнями.

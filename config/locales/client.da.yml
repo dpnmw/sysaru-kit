@@ -1,0 +1,12 @@
+da:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Pluginsupport
+            description: Få support via følgende links.
+          links:
+            purchase: Sysarus fællesskabsforum
+            ticket: Supportvejledninger
+        support_description: Få support via følgende links.

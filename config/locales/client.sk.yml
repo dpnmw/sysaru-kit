@@ -1,0 +1,12 @@
+sk:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Podpora doplnku
+            description: Pomoc nájdete na nasledujúcich odkazoch.
+          links:
+            purchase: Fórum komunity Sysaru
+            ticket: Príručky podpory
+        support_description: Pomoc nájdete na nasledujúcich odkazoch.

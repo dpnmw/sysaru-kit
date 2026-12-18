@@ -1,0 +1,12 @@
+cs:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Podpora pluginu
+            description: Podporu najdete na následujících odkazech.
+          links:
+            purchase: Komunitní fórum Sysaru
+            ticket: Příručky podpory
+        support_description: Podporu najdete na následujících odkazech.

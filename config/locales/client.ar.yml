@@ -1,0 +1,12 @@
+ar:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: دعم الإضافة
+            description: احصل على الدعم عبر الروابط التالية.
+          links:
+            purchase: منتدى مجتمع Sysaru
+            ticket: أدلة الدعم
+        support_description: احصل على الدعم عبر الروابط التالية.

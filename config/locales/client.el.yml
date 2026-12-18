@@ -1,0 +1,12 @@
+el:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Υποστήριξη πρόσθετου
+            description: Βρείτε υποστήριξη στους παρακάτω συνδέσμους.
+          links:
+            purchase: Φόρουμ κοινότητας του Sysaru
+            ticket: Οδηγοί υποστήριξης
+        support_description: Βρείτε υποστήριξη στους παρακάτω συνδέσμους.

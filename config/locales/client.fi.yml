@@ -1,0 +1,12 @@
+fi:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Lisäosan tuki
+            description: Saat tukea seuraavista linkeistä.
+          links:
+            purchase: Sysarun yhteisöfoorumi
+            ticket: Tukioppaat
+        support_description: Saat tukea seuraavista linkeistä.

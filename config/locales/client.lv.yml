@@ -1,0 +1,12 @@
+lv:
+  js:
+    sysaru_kit:
+      admin:
+        support:
+          paid:
+            title: Spraudņa atbalsts
+            description: Saņemiet atbalstu, izmantojot tālāk norādītās saites.
+          links:
+            purchase: Sysaru kopienas forums
+            ticket: Atbalsta ceļveži
+        support_description: Saņemiet atbalstu, izmantojot tālāk norādītās saites.
